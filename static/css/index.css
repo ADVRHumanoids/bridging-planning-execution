@@ -511,3 +511,30 @@ pre.bibtex {
     height: auto;
   }
 }
+
+/* Results cards at abstract width (960px): tighter spacing so tables fit. */
+.result-card {
+  padding: 0.8rem 0.6rem 0.75rem;
+}
+
+.results-grid .results-table {
+  font-size: 0.76rem;
+}
+
+.results-grid .results-table td,
+.results-grid .results-table th {
+  padding: 0.3em 0.22em;
+}
+
+.results-grid .backbone-table {
+  font-size: 0.84rem;
+}
+
+.results-grid .backbone-table td,
+.results-grid .backbone-table th {
+  padding: 0.8em 0.35em;
+}
+
+.results-grid .backbone-table td:first-child {
+  white-space: normal;
+}
