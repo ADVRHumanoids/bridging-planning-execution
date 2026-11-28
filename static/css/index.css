@@ -122,16 +122,6 @@ video.clip {
   line-height: 1.6;
 }
 
-.stat-line {
-  border-top: 1px solid var(--rule);
-  padding-top: 0.75rem;
-  color: var(--muted);
-}
-
-.stat-line strong {
-  color: var(--accent);
-  font-size: 1.15rem;
-}
 
 .component {
   margin-top: 2.5rem;
@@ -154,10 +144,6 @@ video.clip {
   margin-bottom: 0.6rem;
 }
 
-.recovery-card video.clip {
-  aspect-ratio: 640 / 900;
-  object-fit: cover;
-}
 
 .recovery-card .recovery-name {
   font-family: 'Google Sans', 'Noto Sans', sans-serif;
@@ -309,19 +295,9 @@ video.clip {
   text-align: left !important;
 }
 
-.results-table .group-row td {
-  background: var(--soft);
-  font-style: italic;
-  color: var(--muted);
-  text-align: left !important;
-}
-
 .results-table .ours {
   font-weight: 700;
-}
-
-.findings li {
-  margin-bottom: 0.5rem;
+  color: var(--accent);
 }
 
 pre.bibtex {
@@ -350,12 +326,6 @@ pre.bibtex {
   }
 }
 
-/* Keeps wide clips and their captions at a moderate size on large screens. */
-.narrow {
-  max-width: 820px;
-  margin-left: auto;
-  margin-right: auto;
-}
 
 .equal-contrib {
   margin-top: 0.15rem;
@@ -363,4 +333,181 @@ pre.bibtex {
 
 .publication-authors .author-block + .author-block {
   margin-left: 0.25rem;
+}
+
+/* ---------- Layout widths ---------- */
+.container.is-wide {
+  max-width: 1160px !important;
+}
+
+.container.is-medium-wide {
+  max-width: 960px !important;
+}
+
+.container.is-video-width {
+  max-width: 800px !important;
+}
+
+.abstract p {
+  text-align: justify;
+  hyphens: auto;
+}
+
+/* ---------- Recovery ---------- */
+.recovery-card {
+  text-align: center;
+}
+
+.recovery-card video.clip {
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+}
+
+.recovery-card .recovery-scenario {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 400;
+  font-style: italic;
+}
+
+.recovery-card .recovery-desc {
+  max-width: 340px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* ---------- Scenarios ---------- */
+.scenario-legend {
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.88rem;
+  margin-bottom: 1rem;
+}
+
+.tag-dot {
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  margin: 0 0.4rem 0 1.1rem;
+  vertical-align: -0.05em;
+}
+
+.tag-dot:first-child {
+  margin-left: 0;
+}
+
+.planning  { --cat: #2f5d8a; }
+.dynamic   { --cat: #b7791f; }
+.recovery  { --cat: #9b2c2c; }
+
+.tag-dot.planning,
+.tag-dot.dynamic,
+.tag-dot.recovery {
+  background: var(--cat);
+}
+
+.scenario-card .scenario-tag {
+  color: var(--cat);
+}
+
+.scenario-card video.clip {
+  border-top: 3px solid var(--cat);
+}
+
+/* ---------- Results ---------- */
+.results-intro {
+  max-width: 760px;
+  margin: 0 auto 1.25rem;
+}
+
+.results-grid > .column {
+  display: flex;
+}
+
+.result-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 1rem 1rem 0.9rem;
+  background: #ffffff;
+}
+
+.result-title {
+  font-family: 'Google Sans', 'Noto Sans', sans-serif;
+  font-weight: 600;
+  font-size: 1.1rem;
+  color: var(--accent);
+  text-align: center;
+  margin-bottom: 0.75rem;
+}
+
+/* Same height for table, figure and table so the three cards line up. */
+.result-media {
+  height: 370px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.result-media img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.result-media .table {
+  margin: 0;
+}
+
+.result-card .figure-caption {
+  font-size: 0.85rem;
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--rule);
+}
+
+.results-grid .results-table {
+  font-size: 0.82rem;
+}
+
+.results-grid .results-table td,
+.results-grid .results-table th {
+  padding: 0.3em 0.3em;
+}
+
+.results-grid .results-table thead th {
+  white-space: normal;
+}
+
+.results-grid .results-table td:first-child {
+  white-space: nowrap;
+}
+
+.results-table thead th {
+  font-size: 0.76rem;
+  line-height: 1.2;
+}
+
+.results-table .th-sub {
+  font-weight: 400;
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
+.results-grid .backbone-table {
+  font-size: 0.92rem;
+}
+
+.results-grid .backbone-table td,
+.results-grid .backbone-table th {
+  padding: 0.85em 0.5em;
+}
+
+@media screen and (max-width: 1023px) {
+  .result-media {
+    height: auto;
+  }
 }

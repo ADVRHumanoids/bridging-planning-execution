@@ -72,21 +72,10 @@
   </div>
 </section>
 
-<!-- ============================== VIDEO ============================== -->
-<section class="section pt-0" id="video">
-  <div class="container is-max-desktop">
-    <video class="project-video" controls preload="metadata" playsinline
-           poster="./static/images/video_poster.jpg">
-      <source src="./static/videos/video.mp4" type="video/mp4">
-      Your browser does not support embedded videos.
-      <a href="./static/videos/video.mp4">Download the video</a>.
-    </video>
-  </div>
-</section>
 
 <!-- ============================== TL;DR ============================== -->
-<section class="section pt-0">
-  <div class="container is-max-desktop">
+<section class="section pt-0 pb-4">
+  <div class="container is-video-width">
     <div class="tldr">
       <p>
         <strong>TL;DR</strong> &mdash; A zero-shot VLM framework for bimanual manipulation in
@@ -99,50 +88,53 @@
   </div>
 </section>
 
+<!-- ============================== VIDEO ============================== -->
+<section class="section pt-0" id="video">
+  <div class="container is-video-width">
+    <video class="project-video" controls preload="metadata" playsinline
+           poster="./static/images/video_poster.jpg">
+      <source src="./static/videos/video.mp4" type="video/mp4">
+      Your browser does not support embedded videos.
+      <a href="./static/videos/video.mp4">Download the video</a>.
+    </video>
+  </div>
+</section>
+
 <!-- ============================== ABSTRACT ============================== -->
 <section class="section">
-  <div class="container is-max-desktop">
-    <div class="columns is-centered has-text-centered">
-      <div class="column is-four-fifths">
-        <h2 class="title is-3">Abstract</h2>
-        <div class="content has-text-left">
-          <p>
-            Robots are increasingly expected to execute natural-language manipulation tasks in
-            real-world environments. This is particularly relevant in household assistance and
-            logistics, where clutter requires reasoning about both task objectives and execution
-            feasibility. This challenge becomes even more pronounced for bimanual humanoid
-            platforms, where coordinating two manipulators introduces additional interaction and
-            kinematic constraints.
-          </p>
-          <p>
-            We present a zero-shot vision-language framework for execution-aware bimanual
-            manipulation that jointly reasons about task objectives and physical feasibility.
-            Planning is grounded in a structured scene representation that combines semantic object
-            relations with execution constraints, enabling the selection of obstacle relocations and
-            execution choices while preserving task semantics. Compatible actions are organised into
-            parallel bimanual stages with explicit pre- and post-conditions. A hierarchical validator
-            evaluates these conditions under perceptual uncertainty and uses stage-level execution
-            history to support local recovery or targeted replanning.
-          </p>
-          <p>
-            Experiments on the CENTAURO hybrid wheeled-legged humanoid robot across nine
-            language-conditioned manipulation scenarios show higher task success than an
-            execution-agnostic baseline. Dedicated failure scenarios further show that structured
-            validation feedback supports effective recovery from execution failures. These results
-            demonstrate the benefits of combining execution reasoning directly into task planning.
-          </p>
-        </div>
-      </div>
+  <div class="container is-medium-wide">
+    <h2 class="title is-3 has-text-centered">Abstract</h2>
+    <div class="content abstract">
+      <p>
+        Robots are increasingly expected to execute natural-language manipulation tasks in
+        real-world environments. This is particularly relevant in household assistance and
+        logistics, where clutter requires reasoning about both task objectives and execution
+        feasibility. This challenge becomes even more pronounced for bimanual humanoid
+        platforms, where coordinating two manipulators introduces additional interaction and
+        kinematic constraints. We present a zero-shot vision-language framework for
+        execution-aware bimanual manipulation that jointly reasons about task objectives and
+        physical feasibility. Planning is grounded in a structured scene representation that
+        combines semantic object relations with execution constraints, enabling the selection of
+        obstacle relocations and execution choices while preserving task semantics. Compatible
+        actions are organised into parallel bimanual stages with explicit pre- and
+        post-conditions. A hierarchical validator evaluates these conditions under perceptual
+        uncertainty and uses stage-level execution history to support local recovery or targeted
+        replanning. Experiments on the CENTAURO hybrid wheeled-legged humanoid robot across nine
+        language-conditioned manipulation scenarios show higher task success than an
+        execution-agnostic baseline. Dedicated failure scenarios further show that structured
+        validation feedback supports effective recovery from execution failures. These results
+        demonstrate the benefits of combining execution reasoning directly into task planning.
+      </p>
     </div>
   </div>
 </section>
 
 <!-- ============================== PROBLEM ============================== -->
 <section class="section">
-  <div class="container is-max-desktop">
+  <div class="container is-wide">
     <h2 class="title is-3 has-text-centered">Why Execution Awareness?</h2>
-    <div class="columns is-vcentered">
-      <div class="column is-7">
+    <div class="columns is-vcentered is-variable is-6">
+      <div class="column is-6">
         <video class="clip" autoplay muted loop playsinline preload="metadata">
           <source src="./static/videos/clip_execution_aware_vs_not.mp4" type="video/mp4">
         </video>
@@ -151,7 +143,7 @@
           planner. Right: planner using only symbolic object relations.
         </p>
       </div>
-      <div class="column is-5">
+      <div class="column is-6">
         <div class="content">
           <p>
             Symbolic relations such as <em>right of</em> describe where objects are, but not whether
@@ -165,9 +157,6 @@
             <strong>reachability</strong> (is there a kinematically feasible approach?). The planner
             can then detect the blocking object and relocate it first.
           </p>
-          <p class="stat-line">
-            Boxes Aside success rate: <strong>0%</strong> &rarr; <strong>85%</strong>
-          </p>
         </div>
       </div>
     </div>
@@ -176,22 +165,23 @@
 
 <!-- ============================== METHOD ============================== -->
 <section class="section">
-  <div class="container is-max-desktop">
+  <div class="container is-wide">
     <h2 class="title is-3 has-text-centered">Method</h2>
     <figure class="paper-figure">
       <img src="./static/images/pipeline.png"
-           alt="Overview of the pipeline: scene perception, manipulation planning, scheduling into parallel stages, and validation.">
+           alt="Overview of the pipeline: scene perception, manipulation planning, scheduling into parallel stages, validation and recovery.">
     </figure>
     <p class="figure-caption">
       <strong>Pipeline overview.</strong> From an RGB observation and object poses and dimensions,
       the framework constructs a structured scene representation, generates a sequential
-      manipulation plan, and groups compatible actions into parallel execution stages. The
-      validator checks stage-level pre- and post-conditions and maintains a history of execution
-      attempts to guide validation and recovery.
+      manipulation plan, and groups compatible actions into parallel execution stages. A
+      hierarchical validator checks stage-level pre- and post-conditions, handles perceptual
+      uncertainty, and leverages execution history to guide a local-to-global recovery process,
+      prioritising local interventions whenever feasible.
     </p>
 
     <div class="columns is-multiline mt-4">
-      <div class="column is-half">
+      <div class="column is-3-desktop is-6-tablet">
         <div class="module-card">
           <h4><span class="module-num">1</span>Structured scene representation</h4>
           <p>
@@ -202,7 +192,7 @@
           </p>
         </div>
       </div>
-      <div class="column is-half">
+      <div class="column is-3-desktop is-6-tablet">
         <div class="module-card">
           <h4><span class="module-num">2</span>Execution-aware manipulation planning</h4>
           <p>
@@ -212,7 +202,7 @@
           </p>
         </div>
       </div>
-      <div class="column is-half">
+      <div class="column is-3-desktop is-6-tablet">
         <div class="module-card">
           <h4><span class="module-num">3</span>Parallel bimanual scheduling</h4>
           <p>
@@ -222,7 +212,7 @@
           </p>
         </div>
       </div>
-      <div class="column is-half">
+      <div class="column is-3-desktop is-6-tablet">
         <div class="module-card">
           <h4><span class="module-num">4</span>Hierarchical validation &amp; recovery</h4>
           <p>
@@ -239,7 +229,7 @@
 
 <!-- ============================== RECOVERY ============================== -->
 <section class="section">
-  <div class="container is-max-desktop">
+  <div class="container is-wide">
     <h2 class="title is-3 has-text-centered">Recovery in Action</h2>
     <div class="content has-text-centered">
       <p>
@@ -247,62 +237,47 @@
         progressively larger portions of the pipeline.
       </p>
     </div>
-    <div class="narrow">
-    <video class="clip" autoplay muted loop playsinline preload="metadata">
-      <source src="./static/videos/clip_recovery.mp4" type="video/mp4">
-    </video>
-    <div class="columns is-mobile recovery-text mt-2">
+    <div class="columns recovery-grid">
       <div class="column recovery-card">
+        <video class="clip" autoplay muted loop playsinline preload="metadata">
+          <source src="./static/videos/recovery_repeat.mp4" type="video/mp4">
+        </video>
         <p class="recovery-name">Repeat</p>
-        <p class="recovery-scenario">Bottle Failure</p>
+        <p class="recovery-scenario">Bottle Failure &middot; &ldquo;Pick up the bottle&rdquo;&nbsp;&middot;&nbsp;5&times;</p>
         <p class="recovery-desc">
           Execution made progress but did not complete: the scene is perceived again and the stage
           is re-executed unchanged.
         </p>
       </div>
       <div class="column recovery-card">
+        <video class="clip" autoplay muted loop playsinline preload="metadata">
+          <source src="./static/videos/recovery_modify.mp4" type="video/mp4">
+        </video>
         <p class="recovery-name">Modify</p>
-        <p class="recovery-scenario">Push Failure</p>
+        <p class="recovery-scenario">Push Failure &middot; &ldquo;Move the red box away from the white box&rdquo;&nbsp;&middot;&nbsp;5&times;</p>
         <p class="recovery-desc">
           No progress, but the failure is attributable to an action attribute: an Action Revision
           VLM revises the arm, contact, or side, and the stage is re-executed.
         </p>
       </div>
       <div class="column recovery-card">
+        <video class="clip" autoplay muted loop playsinline preload="metadata">
+          <source src="./static/videos/recovery_replan.mp4" type="video/mp4">
+        </video>
         <p class="recovery-name">Replan</p>
-        <p class="recovery-scenario">Stacked Boxes w/ Failure</p>
+        <p class="recovery-scenario">Stacked Boxes w/ Failure &middot; &ldquo;Grasp the white box&rdquo;&nbsp;&middot;&nbsp;5&times;</p>
         <p class="recovery-desc">
           The stage is no longer applicable: planning and scheduling are re-invoked from the
           current scene, taking the reported failure into account.
         </p>
       </div>
     </div>
-    </div>
-  </div>
-</section>
-
-<!-- ============================== EXAMPLE ============================== -->
-<section class="section">
-  <div class="container is-max-desktop">
-    <h2 class="title is-3 has-text-centered">Example Execution</h2>
-    <figure class="paper-figure">
-      <img src="./static/images/timeline_fragile_box.png"
-           alt="Execution timeline of the Fragile Box scenario: push of the blue box, placement of the fragile green box on the table, and final grasp of the white box.">
-    </figure>
-    <p class="figure-caption">
-      <strong>Fragile Box.</strong> The task is to grasp the white box. The robot identifies the
-      blue and green boxes as obstacles placed on top of the target. Since they are laterally too
-      close to be grasped directly, the robot first pushes the non-fragile blue box from its
-      accessible <em>front</em> side, the most suitable direction for clearing the target. It then
-      grasps and places the fragile green box on the table. Once both obstacles have been removed,
-      the robot grasps the white box.
-    </p>
   </div>
 </section>
 
 <!-- ============================== SCENARIOS ============================== -->
 <section class="section">
-  <div class="container is-max-desktop">
+  <div class="container is-wide">
     <h2 class="title is-3 has-text-centered">Experimental Scenarios</h2>
     <div class="content has-text-centered">
       <p>
@@ -311,31 +286,83 @@
         the required manipulation strategy.
       </p>
     </div>
-    <video class="clip narrow mb-4" autoplay muted loop playsinline preload="metadata">
-      <source src="./static/videos/clip_all_scenarios.mp4" type="video/mp4">
-    </video>
-    <div class="columns scenario-list">
-      <div class="column">
-        <p class="scenario-group-label">Execution-aware planning</p>
-        <dl>
-          <dt>Stacked Boxes</dt><dd>A box rests on top of the target.</dd>
-          <dt>Boxes Aside</dt><dd>Objects beside the target block its lateral sides.</dd>
-          <dt>Bottles on Box</dt><dd>Two bottles rest on top of the target.</dd>
-          <dt>Fragile Box</dt><dd>Obstacles on the target include a fragile box.</dd>
-          <dt>Long Horizon</dt><dd>Several stacked and adjacent obstacles must be cleared.</dd>
-        </dl>
+    <div class="scenario-legend">
+      <span class="tag-dot planning"></span>Execution-aware planning
+      <span class="tag-dot dynamic"></span>Dynamic scene adaptation
+      <span class="tag-dot recovery"></span>Execution recovery
+    </div>
+    <div class="columns is-multiline">
+      <div class="column is-4-desktop is-6-tablet scenario-card planning">
+        <video class="clip" autoplay muted loop playsinline preload="metadata">
+          <source src="./static/videos/scenario_stacked_boxes.mp4" type="video/mp4">
+        </video>
+        <p class="scenario-tag">Execution-aware planning</p>
+        <p class="scenario-name">Stacked Boxes</p>
+        <p class="scenario-desc">A box rests on top of the target.</p>
       </div>
-      <div class="column">
-        <p class="scenario-group-label">Dynamic scene adaptation</p>
-        <dl>
-          <dt>Scene Update</dt><dd>Place the ball on the blue box while keeping the top of the white box clear; a bottle placed on the white box during execution triggers replanning.</dd>
-        </dl>
-        <p class="scenario-group-label">Execution recovery</p>
-        <dl>
-          <dt>Bottle Failure</dt><dd>Pick up the bottle under an injected execution failure.</dd>
-          <dt>Push Failure</dt><dd>Move the red box away from the white box under an injected push failure.</dd>
-          <dt>Stacked Boxes w/ Failure</dt><dd>The grasp of the obstacle is systematically prevented.</dd>
-        </dl>
+      <div class="column is-4-desktop is-6-tablet scenario-card planning">
+        <video class="clip" autoplay muted loop playsinline preload="metadata">
+          <source src="./static/videos/scenario_boxes_aside.mp4" type="video/mp4">
+        </video>
+        <p class="scenario-tag">Execution-aware planning</p>
+        <p class="scenario-name">Boxes Aside</p>
+        <p class="scenario-desc">Objects beside the target block its lateral sides.</p>
+      </div>
+      <div class="column is-4-desktop is-6-tablet scenario-card planning">
+        <video class="clip" autoplay muted loop playsinline preload="metadata">
+          <source src="./static/videos/scenario_bottles_on_box.mp4" type="video/mp4">
+        </video>
+        <p class="scenario-tag">Execution-aware planning</p>
+        <p class="scenario-name">Bottles on Box</p>
+        <p class="scenario-desc">Two bottles rest on top of the target.</p>
+      </div>
+      <div class="column is-4-desktop is-6-tablet scenario-card planning">
+        <video class="clip" autoplay muted loop playsinline preload="metadata">
+          <source src="./static/videos/scenario_fragile_box.mp4" type="video/mp4">
+        </video>
+        <p class="scenario-tag">Execution-aware planning</p>
+        <p class="scenario-name">Fragile Box</p>
+        <p class="scenario-desc">Obstacles on the target include a fragile box.</p>
+      </div>
+      <div class="column is-4-desktop is-6-tablet scenario-card planning">
+        <video class="clip" autoplay muted loop playsinline preload="metadata">
+          <source src="./static/videos/scenario_long_horizon.mp4" type="video/mp4">
+        </video>
+        <p class="scenario-tag">Execution-aware planning</p>
+        <p class="scenario-name">Long Horizon</p>
+        <p class="scenario-desc">Several stacked and adjacent obstacles must be cleared.</p>
+      </div>
+      <div class="column is-4-desktop is-6-tablet scenario-card dynamic">
+        <video class="clip" autoplay muted loop playsinline preload="metadata">
+          <source src="./static/videos/scenario_scene_update.mp4" type="video/mp4">
+        </video>
+        <p class="scenario-tag">Dynamic scene adaptation</p>
+        <p class="scenario-name">Scene Update</p>
+        <p class="scenario-desc">A bottle placed on the white box during execution triggers replanning.</p>
+      </div>
+      <div class="column is-4-desktop is-6-tablet scenario-card recovery">
+        <video class="clip" autoplay muted loop playsinline preload="metadata">
+          <source src="./static/videos/scenario_bottle_failure.mp4" type="video/mp4">
+        </video>
+        <p class="scenario-tag">Execution recovery</p>
+        <p class="scenario-name">Bottle Failure</p>
+        <p class="scenario-desc">Pick up the bottle under an injected execution failure.</p>
+      </div>
+      <div class="column is-4-desktop is-6-tablet scenario-card recovery">
+        <video class="clip" autoplay muted loop playsinline preload="metadata">
+          <source src="./static/videos/scenario_push_failure.mp4" type="video/mp4">
+        </video>
+        <p class="scenario-tag">Execution recovery</p>
+        <p class="scenario-name">Push Failure</p>
+        <p class="scenario-desc">Move the red box away from the white box under an injected push failure.</p>
+      </div>
+      <div class="column is-4-desktop is-6-tablet scenario-card recovery">
+        <video class="clip" autoplay muted loop playsinline preload="metadata">
+          <source src="./static/videos/scenario_stacked_boxes_failure.mp4" type="video/mp4">
+        </video>
+        <p class="scenario-tag">Execution recovery</p>
+        <p class="scenario-name">Stacked Boxes w/ Failure</p>
+        <p class="scenario-desc">The grasp of the obstacle is systematically prevented.</p>
       </div>
     </div>
   </div>
@@ -343,79 +370,95 @@
 
 <!-- ============================== RESULTS ============================== -->
 <section class="section">
-  <div class="container is-max-desktop">
+  <div class="container is-wide">
     <h2 class="title is-3 has-text-centered">Results</h2>
-    <div class="content">
+    <div class="content has-text-centered results-intro">
       <p>
-        We compare three configurations sharing the same VLM backbone, instructions, primitives,
-        and low-level execution: a planner that sees only symbolic object relations with a binary
-        success/failure validator, the execution-aware planner with a binary validator, and the
-        full framework with hierarchical validation. SR is the percentage of the 20 executions
-        completed successfully; Queries is the average number of VLM queries per successful
-        execution.
+        All configurations share the same VLM backbone, instructions, primitives, and low-level
+        execution. Success rate (SR) is the percentage of the 20 executions completed from start
+        to end.
       </p>
     </div>
 
-    <div class="table-container">
-      <table class="table is-narrow is-hoverable results-table">
-        <thead>
-          <tr>
-            <th rowspan="2">Scenario</th>
-            <th colspan="2">Non-execution-aware<br>&amp; binary validation</th>
-            <th colspan="2">Execution-aware<br>&amp; binary validation</th>
-            <th colspan="2">Execution-aware<br>&amp; hierarchical validation (ours)</th>
-          </tr>
-          <tr>
-            <th>SR</th><th>Queries</th>
-            <th>SR</th><th>Queries</th>
-            <th>SR</th><th>Queries</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr class="group-row"><td colspan="7">Execution-aware planning</td></tr>
-          <tr><td>Stacked Boxes</td><td>100%</td><td>8.2</td><td>100%</td><td>8.2</td><td class="ours">100%</td><td class="ours">8.2</td></tr>
-          <tr><td>Boxes Aside</td><td>0%</td><td>&ndash;</td><td>75%</td><td>12.3</td><td class="ours">85%</td><td class="ours">11.8</td></tr>
-          <tr><td>Bottles on Box</td><td>70%</td><td>9.6</td><td>90%</td><td>9.4</td><td class="ours">95%</td><td class="ours">9.4</td></tr>
-          <tr><td>Fragile Box</td><td>0%</td><td>&ndash;</td><td>70%</td><td>11.7</td><td class="ours">70%</td><td class="ours">11.5</td></tr>
-          <tr><td>Long Horizon</td><td>0%</td><td>&ndash;</td><td>35%</td><td>24.3</td><td class="ours">50%</td><td class="ours">21.1</td></tr>
-          <tr class="group-row"><td colspan="7">Dynamic scene adaptation</td></tr>
-          <tr><td>Scene Update</td><td>85%</td><td>14.6</td><td>85%</td><td>14.6</td><td class="ours">85%</td><td class="ours">14.4</td></tr>
-          <tr class="group-row"><td colspan="7">Execution recovery</td></tr>
-          <tr><td>Bottle Failure</td><td>90%</td><td>10</td><td>90%</td><td>10</td><td class="ours">90%</td><td class="ours">8.1</td></tr>
-          <tr><td>Push Failure</td><td>15%</td><td>10</td><td>85%</td><td>10</td><td class="ours">95%</td><td class="ours">9.1</td></tr>
-          <tr><td>Stacked Boxes w/ Failure</td><td>90%</td><td>12</td><td>90%</td><td>12</td><td class="ours">90%</td><td class="ours">12</td></tr>
-        </tbody>
-      </table>
-    </div>
+    <div class="columns is-variable is-4 results-grid">
+      <!-- Success rate -->
+      <div class="column is-4-desktop is-12-tablet">
+        <div class="result-card">
+          <h3 class="result-title">Success rate</h3>
+          <div class="result-media">
+            <table class="table is-narrow is-fullwidth results-table">
+              <thead>
+                <tr>
+                  <th></th>
+                  <th>Non-exec.<br>aware<br><span class="th-sub">+ binary</span></th>
+                  <th>Exec.<br>aware<br><span class="th-sub">+ binary</span></th>
+                  <th class="ours">Ours<br><br><span class="th-sub">+ hierarch.</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Stacked Boxes</td><td>100%</td><td>100%</td><td class="ours">100%</td></tr>
+                <tr><td>Boxes Aside</td><td>0%</td><td>75%</td><td class="ours">85%</td></tr>
+                <tr><td>Bottles on Box</td><td>70%</td><td>90%</td><td class="ours">95%</td></tr>
+                <tr><td>Fragile Box</td><td>0%</td><td>70%</td><td class="ours">70%</td></tr>
+                <tr><td>Long Horizon</td><td>0%</td><td>35%</td><td class="ours">50%</td></tr>
+                <tr><td>Scene Update</td><td>85%</td><td>85%</td><td class="ours">85%</td></tr>
+                <tr><td>Bottle Failure</td><td>90%</td><td>90%</td><td class="ours">90%</td></tr>
+                <tr><td>Push Failure</td><td>15%</td><td>85%</td><td class="ours">95%</td></tr>
+                <tr><td>Stacked Boxes w/ Failure</td><td>90%</td><td>90%</td><td class="ours">90%</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="figure-caption">
+            Execution awareness matters most when obstruction is lateral (Boxes Aside, Fragile Box,
+            Long Horizon), where the non-execution-aware planner always fails.
+          </p>
+        </div>
+      </div>
 
-    <div class="content mt-5">
-      <ul class="findings">
-        <li>
-          <strong>Execution awareness matters when obstruction is lateral.</strong> With side-by-side
-          objects (Boxes Aside, Fragile Box, Long Horizon), symbolic relations cannot tell whether the
-          free space suffices for the end-effector, and the non-execution-aware planner fails in all
-          executions. Encoding side-level accessibility and reachability raises success to 85%, 70%,
-          and 50%.
-        </li>
-        <li>
-          <strong>Hierarchical validation makes recovery cheaper.</strong> A binary validator must
-          always replan after a failure (3 queries), whereas repeat and modify require 1 and 2
-          queries. This reduces the average queries from 10 to 8.1 in Bottle Failure and from 10 to
-          9.1 in Push Failure.
-        </li>
-        <li>
-          <strong>Parallel scheduling shortens execution.</strong> Grouping compatible actions into
-          bimanual stages reduces robot execution time by 40% in Bottles on Box and by 11% in Long
-          Horizon, while preserving task completion.
-        </li>
-      </ul>
+      <!-- Fig. 5 -->
+      <div class="column is-4-desktop is-6-tablet">
+        <div class="result-card">
+          <h3 class="result-title">Recovery cost</h3>
+          <div class="result-media">
+            <img src="./static/images/fig5_vlm_queries.png"
+                 alt="Average number of VLM queries spent per recovery decision in six scenarios, split into repeat, modify and replan, compared with the binary validator at 3 queries.">
+          </div>
+          <p class="figure-caption">
+            Average VLM queries per recovery decision. Repeat costs 1 query, modify 2 and replan 3;
+            the dashed line is the binary validator, which always replans.
+          </p>
+        </div>
+      </div>
+
+      <!-- Table IV -->
+      <div class="column is-4-desktop is-6-tablet">
+        <div class="result-card">
+          <h3 class="result-title">Backbone comparison</h3>
+          <div class="result-media">
+            <table class="table is-fullwidth results-table backbone-table">
+              <thead>
+                <tr><th>Backbone</th><th>SR</th><th>Latency</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Gemini Robotics-ER 1.6</td><td>73.3%</td><td>41.9&nbsp;s</td></tr>
+                <tr><td>GPT-5.2</td><td>5.0%</td><td>34.6&nbsp;s</td></tr>
+                <tr><td>GPT-o3</td><td>80.0%</td><td>91.4&nbsp;s</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="figure-caption">
+            Averaged over Boxes Aside, Scene Update and Long Horizon; latency sums perception,
+            planning, scheduling and validation. GPT-5.2 fails mainly in long-horizon planning.
+          </p>
+        </div>
+      </div>
     </div>
   </div>
 </section>
 
 <!-- ============================== BIBTEX ============================== -->
 <section class="section" id="BibTeX">
-  <div class="container is-max-desktop content">
+  <div class="container is-medium-wide content">
     <h2 class="title is-3">BibTeX</h2>
     <pre class="bibtex"><code>@inproceedings{cuzzocrea2026bridging,
   title     = {Bridging Task Planning and Execution for Language-Conditioned Bimanual Manipulation},
