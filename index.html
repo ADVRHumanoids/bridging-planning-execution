@@ -6,7 +6,21 @@
   <meta name="description"
         content="A zero-shot vision-language framework for execution-aware bimanual manipulation that jointly reasons about task objectives and physical feasibility, with hierarchical validation and recovery.">
   <meta name="keywords" content="bimanual manipulation, vision-language models, task planning, execution validation, humanoid robots, CENTAURO">
+  <meta name="color-scheme" content="light dark">
   <title>Bridging Task Planning and Execution for Language-Conditioned Bimanual Manipulation</title>
+
+  <!-- Link previews (LinkedIn, X, Slack, ...) -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Bridging Task Planning and Execution for Language-Conditioned Bimanual Manipulation">
+  <meta property="og:description" content="Execution-aware VLM planning and hierarchical validation for bimanual manipulation in clutter on the CENTAURO humanoid. Humanoids 2026.">
+  <meta property="og:url" content="https://advrhumanoids.github.io/bridging-planning-execution/">
+  <meta property="og:image" content="https://advrhumanoids.github.io/bridging-planning-execution/static/images/video_poster.jpg">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="720">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Bridging Task Planning and Execution for Language-Conditioned Bimanual Manipulation">
+  <meta name="twitter:description" content="Execution-aware VLM planning and hierarchical validation for bimanual manipulation in clutter on the CENTAURO humanoid. Humanoids 2026.">
+  <meta name="twitter:image" content="https://advrhumanoids.github.io/bridging-planning-execution/static/images/video_poster.jpg">
 
   <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans" rel="stylesheet">
   <link rel="stylesheet" href="./static/css/bulma.min.css">
@@ -45,16 +59,14 @@
           <div class="is-size-6 publication-venue">IEEE-RAS International Conference on Humanoid Robots (Humanoids) 2026</div>
 
           <div class="publication-links">
-            <!-- TODO: point to static/paper.pdf once the final PDF is added, then remove is-placeholder. -->
             <span class="link-block">
-              <a href="./static/paper.pdf" class="button is-dark is-rounded is-placeholder">
+              <a href="https://arxiv.org/pdf/2611.12409" target="_blank" rel="noopener" class="button is-dark is-rounded">
                 <span class="icon"><i class="fas fa-file-pdf"></i></span>
                 <span>Paper</span>
               </a>
             </span>
-            <!-- TODO: add the arXiv link, then remove is-placeholder. -->
             <span class="link-block">
-              <a href="#" class="button is-dark is-rounded is-placeholder">
+              <a href="https://arxiv.org/abs/2611.12409" target="_blank" rel="noopener" class="button is-dark is-rounded">
                 <span class="icon"><i class="ai ai-arxiv"></i></span>
                 <span>arXiv</span>
               </a>
@@ -65,6 +77,18 @@
                 <span>Video</span>
               </a>
             </span>
+            <!-- TODO: link the repository once the code is released, then remove is-placeholder. -->
+            <span class="link-block">
+              <a href="#" class="button is-dark is-rounded is-placeholder" aria-disabled="true">
+                <span class="icon"><i class="fab fa-github"></i></span>
+                <span>Code (coming soon)</span>
+              </a>
+            </span>
+          </div>
+
+          <div class="header-logos">
+            <img src="./static/images/logo_iit_hhcm.png"
+                 alt="Istituto Italiano di Tecnologia &ndash; Humanoids and Human Centered Mechatronics">
           </div>
         </div>
       </div>
@@ -72,9 +96,20 @@
   </div>
 </section>
 
+<!-- ============================== NAVIGATION ============================== -->
+<nav class="section-nav" aria-label="Sections">
+  <div class="section-nav-inner">
+    <a href="#abstract">Abstract</a>
+    <a href="#method">Method</a>
+    <a href="#recovery">Recovery</a>
+    <a href="#scenarios">Scenarios</a>
+    <a href="#results">Results</a>
+    <a href="#BibTeX">BibTeX</a>
+  </div>
+</nav>
 
 <!-- ============================== TL;DR ============================== -->
-<section class="section pt-0 pb-4">
+<section class="section pb-4">
   <div class="container is-medium-wide">
     <div class="tldr">
       <p>
@@ -101,7 +136,7 @@
 </section>
 
 <!-- ============================== ABSTRACT ============================== -->
-<section class="section">
+<section class="section" id="abstract">
   <div class="container is-medium-wide">
     <h2 class="title is-3 has-text-centered">Abstract</h2>
     <div class="content abstract">
@@ -130,7 +165,7 @@
 </section>
 
 <!-- ============================== PROBLEM ============================== -->
-<section class="section">
+<section class="section" id="why">
   <div class="container is-medium-wide">
     <h2 class="title is-3 has-text-centered">Why Execution Awareness?</h2>
     <div class="columns is-vcentered is-variable is-6">
@@ -164,12 +199,13 @@
 </section>
 
 <!-- ============================== METHOD ============================== -->
-<section class="section">
+<section class="section" id="method">
   <div class="container is-medium-wide">
     <h2 class="title is-3 has-text-centered">Method</h2>
-    <figure class="paper-figure">
+    <figure class="paper-figure pipeline-wrap" id="pipeline">
       <img src="./static/images/pipeline.png"
            alt="Overview of the pipeline: scene perception, manipulation planning, scheduling into parallel stages, validation and recovery.">
+      <div class="pipeline-spot" aria-hidden="true"></div>
     </figure>
     <p class="figure-caption">
       <strong>Pipeline overview.</strong> From an RGB observation and object poses and dimensions,
@@ -179,10 +215,14 @@
       uncertainty, and leverages execution history to guide a local-to-global recovery process,
       prioritising local interventions whenever feasible.
     </p>
+    <p class="pipeline-hint">
+      <span class="icon is-small"><i class="fas fa-hand-pointer"></i></span>
+      Hover over or tap a module to highlight it in the pipeline.
+    </p>
 
-    <div class="columns is-multiline mt-4">
-      <div class="column is-3-desktop is-6-tablet">
-        <div class="module-card">
+    <div class="columns is-multiline mt-2">
+      <div class="column is-6">
+        <div class="module-card" tabindex="0" data-from="0" data-to="0.268">
           <h4><span class="module-num">1</span>Structured scene representation</h4>
           <p>
             A VLM identifies objects, attributes (e.g., fragility), pairwise relations, and the state
@@ -192,8 +232,8 @@
           </p>
         </div>
       </div>
-      <div class="column is-3-desktop is-6-tablet">
-        <div class="module-card">
+      <div class="column is-6">
+        <div class="module-card" tabindex="0" data-from="0.277" data-to="0.442">
           <h4><span class="module-num">2</span>Execution-aware manipulation planning</h4>
           <p>
             A VLM turns the instruction into a sequence of actions specifying the primitive, the
@@ -202,8 +242,8 @@
           </p>
         </div>
       </div>
-      <div class="column is-3-desktop is-6-tablet">
-        <div class="module-card">
+      <div class="column is-6">
+        <div class="module-card" tabindex="0" data-from="0.454" data-to="0.670">
           <h4><span class="module-num">3</span>Parallel bimanual scheduling</h4>
           <p>
             Compatible actions are grouped into stages executed concurrently by the two arms. Each
@@ -212,8 +252,8 @@
           </p>
         </div>
       </div>
-      <div class="column is-3-desktop is-6-tablet">
-        <div class="module-card">
+      <div class="column is-6">
+        <div class="module-card" tabindex="0" data-from="0.680" data-to="1">
           <h4><span class="module-num">4</span>Hierarchical validation &amp; recovery</h4>
           <p>
             Each condition is classified as <em>satisfied</em>, <em>uncertain</em>, or
@@ -228,7 +268,7 @@
 </section>
 
 <!-- ============================== RECOVERY ============================== -->
-<section class="section">
+<section class="section" id="recovery">
   <div class="container is-medium-wide">
     <h2 class="title is-3 has-text-centered">Recovery in Action</h2>
     <div class="content has-text-centered">
@@ -276,7 +316,7 @@
 </section>
 
 <!-- ============================== SCENARIOS ============================== -->
-<section class="section">
+<section class="section" id="scenarios">
   <div class="container is-medium-wide">
     <h2 class="title is-3 has-text-centered">Experimental Scenarios</h2>
     <div class="content has-text-centered">
@@ -286,17 +326,17 @@
         the required manipulation strategy.
       </p>
     </div>
-    <div class="scenario-legend">
-      <span class="tag-dot planning"></span>Execution-aware planning
-      <span class="tag-dot dynamic"></span>Dynamic scene adaptation
-      <span class="tag-dot recovery"></span>Execution recovery
+    <div class="scenario-filter" role="group" aria-label="Filter scenarios">
+      <button type="button" class="filter-btn is-active" data-filter="all">All</button>
+      <button type="button" class="filter-btn planning" data-filter="planning"><span class="tag-dot planning"></span>Execution-aware planning</button>
+      <button type="button" class="filter-btn dynamic" data-filter="dynamic"><span class="tag-dot dynamic"></span>Dynamic scene adaptation</button>
+      <button type="button" class="filter-btn recovery" data-filter="recovery"><span class="tag-dot recovery"></span>Execution recovery</button>
     </div>
-    <div class="columns is-multiline">
+    <div class="columns is-multiline scenario-grid">
       <div class="column is-4-desktop is-6-tablet scenario-card planning">
         <video class="clip" autoplay muted loop playsinline preload="metadata">
           <source src="./static/videos/scenario_stacked_boxes.mp4" type="video/mp4">
         </video>
-        <p class="scenario-tag">Execution-aware planning</p>
         <p class="scenario-name">Stacked Boxes</p>
         <p class="scenario-desc">A box rests on top of the target.</p>
       </div>
@@ -304,7 +344,6 @@
         <video class="clip" autoplay muted loop playsinline preload="metadata">
           <source src="./static/videos/scenario_boxes_aside.mp4" type="video/mp4">
         </video>
-        <p class="scenario-tag">Execution-aware planning</p>
         <p class="scenario-name">Boxes Aside</p>
         <p class="scenario-desc">Objects beside the target block its lateral sides.</p>
       </div>
@@ -312,7 +351,6 @@
         <video class="clip" autoplay muted loop playsinline preload="metadata">
           <source src="./static/videos/scenario_bottles_on_box.mp4" type="video/mp4">
         </video>
-        <p class="scenario-tag">Execution-aware planning</p>
         <p class="scenario-name">Bottles on Box</p>
         <p class="scenario-desc">Two bottles rest on top of the target.</p>
       </div>
@@ -320,7 +358,6 @@
         <video class="clip" autoplay muted loop playsinline preload="metadata">
           <source src="./static/videos/scenario_fragile_box.mp4" type="video/mp4">
         </video>
-        <p class="scenario-tag">Execution-aware planning</p>
         <p class="scenario-name">Fragile Box</p>
         <p class="scenario-desc">Obstacles on the target include a fragile box.</p>
       </div>
@@ -328,7 +365,6 @@
         <video class="clip" autoplay muted loop playsinline preload="metadata">
           <source src="./static/videos/scenario_long_horizon.mp4" type="video/mp4">
         </video>
-        <p class="scenario-tag">Execution-aware planning</p>
         <p class="scenario-name">Long Horizon</p>
         <p class="scenario-desc">Several stacked and adjacent obstacles must be cleared.</p>
       </div>
@@ -336,7 +372,6 @@
         <video class="clip" autoplay muted loop playsinline preload="metadata">
           <source src="./static/videos/scenario_scene_update.mp4" type="video/mp4">
         </video>
-        <p class="scenario-tag">Dynamic scene adaptation</p>
         <p class="scenario-name">Scene Update</p>
         <p class="scenario-desc">A bottle placed on the white box during execution triggers replanning.</p>
       </div>
@@ -344,7 +379,6 @@
         <video class="clip" autoplay muted loop playsinline preload="metadata">
           <source src="./static/videos/scenario_bottle_failure.mp4" type="video/mp4">
         </video>
-        <p class="scenario-tag">Execution recovery</p>
         <p class="scenario-name">Bottle Failure</p>
         <p class="scenario-desc">Pick up the bottle under an injected execution failure.</p>
       </div>
@@ -352,7 +386,6 @@
         <video class="clip" autoplay muted loop playsinline preload="metadata">
           <source src="./static/videos/scenario_push_failure.mp4" type="video/mp4">
         </video>
-        <p class="scenario-tag">Execution recovery</p>
         <p class="scenario-name">Push Failure</p>
         <p class="scenario-desc">Move the red box away from the white box under an injected push failure.</p>
       </div>
@@ -360,7 +393,6 @@
         <video class="clip" autoplay muted loop playsinline preload="metadata">
           <source src="./static/videos/scenario_stacked_boxes_failure.mp4" type="video/mp4">
         </video>
-        <p class="scenario-tag">Execution recovery</p>
         <p class="scenario-name">Stacked Boxes w/ Failure</p>
         <p class="scenario-desc">The grasp of the obstacle is systematically prevented.</p>
       </div>
@@ -369,7 +401,7 @@
 </section>
 
 <!-- ============================== RESULTS ============================== -->
-<section class="section">
+<section class="section" id="results">
   <div class="container is-medium-wide">
     <h2 class="title is-3 has-text-centered">Results</h2>
     <div class="content has-text-centered results-intro">
@@ -380,43 +412,47 @@
       </p>
     </div>
 
-    <div class="columns is-variable is-2 results-grid">
-      <!-- Success rate -->
-      <div class="column is-4-desktop is-12-tablet">
-        <div class="result-card">
-          <h3 class="result-title">Success rate</h3>
-          <div class="result-media">
-            <table class="table is-narrow is-fullwidth results-table">
-              <thead>
-                <tr>
-                  <th></th>
-                  <th>Non-exec.<br>aware<br><span class="th-sub">+ binary</span></th>
-                  <th>Exec.<br>aware<br><span class="th-sub">+ binary</span></th>
-                  <th class="ours">Ours<br><br><span class="th-sub">+ hierarch.</span></th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr><td>Stacked Boxes</td><td>100%</td><td>100%</td><td class="ours">100%</td></tr>
-                <tr><td>Boxes Aside</td><td>0%</td><td>75%</td><td class="ours">85%</td></tr>
-                <tr><td>Bottles on Box</td><td>70%</td><td>90%</td><td class="ours">95%</td></tr>
-                <tr><td>Fragile Box</td><td>0%</td><td>70%</td><td class="ours">70%</td></tr>
-                <tr><td>Long Horizon</td><td>0%</td><td>35%</td><td class="ours">50%</td></tr>
-                <tr><td>Scene Update</td><td>85%</td><td>85%</td><td class="ours">85%</td></tr>
-                <tr><td>Bottle Failure</td><td>90%</td><td>90%</td><td class="ours">90%</td></tr>
-                <tr><td>Push Failure</td><td>15%</td><td>85%</td><td class="ours">95%</td></tr>
-                <tr><td>Stacked Boxes w/ Failure</td><td>90%</td><td>90%</td><td class="ours">90%</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <p class="figure-caption">
-            Execution awareness matters most when obstruction is lateral (Boxes Aside, Fragile Box,
-            Long Horizon), where the non-execution-aware planner always fails.
-          </p>
-        </div>
-      </div>
+    <h3 class="result-title">Success rate</h3>
+    <div class="table-container">
+      <table class="table is-fullwidth sr-wide">
+        <thead>
+          <tr>
+            <th></th>
+            <th class="sc planning">Stacked Boxes</th>
+            <th class="sc planning">Boxes Aside</th>
+            <th class="sc planning">Bottles on Box</th>
+            <th class="sc planning">Fragile Box</th>
+            <th class="sc planning">Long Horizon</th>
+            <th class="sc dynamic">Scene Update</th>
+            <th class="sc recovery">Bottle Failure</th>
+            <th class="sc recovery">Push Failure</th>
+            <th class="sc recovery">Stacked Boxes<br>w/ Failure</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th class="meth">Non-execution-aware<br><span class="th-sub">+ binary validation</span></th>
+            <td>100%</td><td>0%</td><td>70%</td><td>0%</td><td>0%</td><td>85%</td><td>90%</td><td>15%</td><td>90%</td>
+          </tr>
+          <tr>
+            <th class="meth">Execution-aware<br><span class="th-sub">+ binary validation</span></th>
+            <td>100%</td><td>75%</td><td>90%</td><td>70%</td><td>35%</td><td>85%</td><td>90%</td><td>85%</td><td>90%</td>
+          </tr>
+          <tr class="ours-row">
+            <th class="meth">Ours<br><span class="th-sub">+ hierarchical validation</span></th>
+            <td>100%</td><td>85%</td><td>95%</td><td>70%</td><td>50%</td><td>85%</td><td>90%</td><td>95%</td><td>90%</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="figure-caption">
+      Success rate over 20 executions per scenario. Execution awareness matters most when
+      obstruction is lateral (Boxes Aside, Fragile Box, Long Horizon), where the
+      non-execution-aware planner always fails.
+    </p>
 
-      <!-- Fig. 5 -->
-      <div class="column is-4-desktop is-6-tablet">
+    <div class="columns is-variable is-4 mt-5 results-pair">
+      <div class="column is-6">
         <div class="result-card">
           <h3 class="result-title">Recovery cost</h3>
           <div class="result-media">
@@ -429,9 +465,7 @@
           </p>
         </div>
       </div>
-
-      <!-- Table IV -->
-      <div class="column is-4-desktop is-6-tablet">
+      <div class="column is-6">
         <div class="result-card">
           <h3 class="result-title">Backbone comparison</h3>
           <div class="result-media">
@@ -460,12 +494,18 @@
 <section class="section" id="BibTeX">
   <div class="container is-medium-wide content">
     <h2 class="title is-3">BibTeX</h2>
-    <pre class="bibtex"><code>@inproceedings{cuzzocrea2026bridging,
+    <div class="bibtex-wrap">
+      <button type="button" class="copy-btn" id="copy-bibtex">
+        <span class="icon is-small"><i class="far fa-copy"></i></span>
+        <span class="copy-label">Copy</span>
+      </button>
+      <pre class="bibtex"><code id="bibtex-code">@inproceedings{cuzzocrea2026bridging,
   title     = {Bridging Task Planning and Execution for Language-Conditioned Bimanual Manipulation},
   author    = {Cuzzocrea, Emanuele and Iannotti, Giuseppina and Rossini, Luca and Laurenzi, Arturo and Tsagarakis, Nikolaos},
   booktitle = {IEEE-RAS International Conference on Humanoid Robots (Humanoids)},
   year      = {2026}
 }</code></pre>
+    </div>
   </div>
 </section>
 
@@ -483,5 +523,6 @@
   </div>
 </footer>
 
+<script src="./static/js/index.js"></script>
 </body>
 </html>
