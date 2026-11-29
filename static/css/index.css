@@ -130,18 +130,6 @@ a {
   pointer-events: none;
 }
 
-.header-logos {
-  margin-top: 1.5rem;
-}
-
-.header-logos img {
-  height: 46px;
-  width: auto;
-  /* The logo has a white background: keep it on a white chip in dark mode. */
-  background: #ffffff;
-  border-radius: 6px;
-  padding: 4px 8px;
-}
 
 /* ==========================================================================
    Section navigation (sticky)
@@ -630,6 +618,20 @@ pre.bibtex code {
 
 .footer .content {
   color: var(--muted);
+}
+
+.footer-logos {
+  text-align: center;
+  margin-bottom: 1.25rem;
+}
+
+.footer-logos img {
+  height: 56px;
+  width: auto;
+  /* The logos have a white background: keep them on a white chip in dark mode. */
+  background: #ffffff;
+  border-radius: 6px;
+  padding: 6px 12px;
 }
 
 /* ==========================================================================
