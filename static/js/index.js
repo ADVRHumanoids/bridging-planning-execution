@@ -1,38 +1,70 @@
 // Interactive behaviour for the project page.
 document.addEventListener('DOMContentLoaded', function () {
 
-  // ---------- Pipeline: highlight the module under the cursor ----------
+  // ---------- Pipeline: highlight modules ----------
+  // Hovering a card previews its module; clicking pins it (several can be
+  // pinned at once). Clicking a pinned card unpins it, and pinning the last
+  // remaining card clears everything back to the normal view.
   var pipeline = document.getElementById('pipeline');
-  var spot = pipeline ? pipeline.querySelector('.pipeline-spot') : null;
-  var cards = document.querySelectorAll('.module-card[data-from]');
+  var layer = pipeline ? pipeline.querySelector('.pipeline-layer') : null;
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.module-card[data-from]'));
+  var hovered = null;
 
-  function showModule(card) {
-    var from = parseFloat(card.dataset.from);
-    var to = parseFloat(card.dataset.to);
-    spot.style.left = (from * 100) + '%';
-    spot.style.width = ((to - from) * 100) + '%';
+  function band(cls, from, to) {
+    var el = document.createElement('div');
+    el.className = cls;
+    el.style.left = (from * 100) + '%';
+    el.style.width = ((to - from) * 100) + '%';
+    layer.appendChild(el);
+  }
+
+  function render() {
+    var lit = cards.filter(function (c) {
+      return c === hovered || c.classList.contains('is-selected');
+    });
+    cards.forEach(function (c) { c.classList.toggle('is-active', c === hovered); });
+    if (!lit.length) {
+      pipeline.classList.remove('is-focused');
+      return;
+    }
+    var spans = lit.map(function (c) {
+      return [parseFloat(c.dataset.from), parseFloat(c.dataset.to)];
+    }).sort(function (x, y) { return x[0] - y[0]; });
+
+    layer.innerHTML = '';
+    var cursor = 0;
+    spans.forEach(function (sp) {
+      if (sp[0] > cursor) band('pipeline-shade', cursor, sp[0]);
+      band('pipeline-outline', sp[0], sp[1]);
+      cursor = Math.max(cursor, sp[1]);
+    });
+    if (cursor < 1) band('pipeline-shade', cursor, 1);
     pipeline.classList.add('is-focused');
-    cards.forEach(function (c) { c.classList.toggle('is-active', c === card); });
   }
 
-  function clearModule() {
-    pipeline.classList.remove('is-focused');
-    cards.forEach(function (c) { c.classList.remove('is-active'); });
+  function toggle(card) {
+    card.classList.toggle('is-selected');
+    var allSelected = cards.every(function (c) { return c.classList.contains('is-selected'); });
+    if (allSelected) {
+      cards.forEach(function (c) { c.classList.remove('is-selected'); });
+      hovered = null;
+    }
+    card.setAttribute('aria-pressed', card.classList.contains('is-selected'));
+    render();
   }
 
-  if (spot) {
+  if (layer) {
+    var hoverCapable = window.matchMedia('(hover: hover)').matches;
     cards.forEach(function (card) {
-      card.addEventListener('mouseenter', function () { showModule(card); });
-      card.addEventListener('mouseleave', clearModule);
-      card.addEventListener('focus', function () { showModule(card); });
-      card.addEventListener('blur', clearModule);
-      // Touch screens: tap toggles the highlight.
-      card.addEventListener('click', function () {
-        if (card.classList.contains('is-active') && !card.matches(':hover')) {
-          clearModule();
-        } else {
-          showModule(card);
-        }
+      card.setAttribute('role', 'button');
+      card.setAttribute('aria-pressed', 'false');
+      if (hoverCapable) {
+        card.addEventListener('mouseenter', function () { hovered = card; render(); });
+        card.addEventListener('mouseleave', function () { hovered = null; render(); });
+      }
+      card.addEventListener('click', function () { toggle(card); });
+      card.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(card); }
       });
     });
   }
