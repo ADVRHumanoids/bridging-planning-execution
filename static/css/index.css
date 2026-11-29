@@ -639,3 +639,90 @@ pre.bibtex code {
   }
 
 }
+
+/* ==========================================================================
+   Inside the Pipeline: tabs, synced phases, plan steps, stage validation
+   ========================================================================== */
+/* ---------- Tabs ---------- */
+.ip-tabs { display:flex; justify-content:center; gap:.5rem; flex-wrap:wrap; margin-bottom:1.5rem; }
+.ip-tab { display:inline-flex; align-items:center; gap:.5rem; border:1px solid var(--rule); background:var(--card);
+  color:var(--muted); font:600 .92rem 'Google Sans','Noto Sans',sans-serif; padding:.5rem 1.1rem; border-radius:999px; cursor:pointer;
+  transition:all .15s; }
+.ip-tab .n { display:inline-flex; width:1.4rem; height:1.4rem; border-radius:50%; align-items:center; justify-content:center;
+  background:var(--soft); color:var(--muted); font-size:.78rem; }
+.ip-tab:hover { border-color:var(--accent); color:var(--accent); }
+.ip-tab.is-active { background:var(--accent); border-color:var(--accent); color:var(--bg); }
+.ip-tab.is-active .n { background:var(--bg); color:var(--accent); }
+.ip-panel { display:none; }
+.ip-panel.is-active { display:block; animation: ipfade .25s ease; }
+@keyframes ipfade { from { opacity:0; transform:translateY(4px);} to { opacity:1; transform:none; } }
+
+.ip-task { font-size:.85rem; color:var(--muted); margin-bottom:.6rem; }
+.ip-task q { color:var(--heading); font-style:italic; }
+.ip-lead { font-size:.92rem; line-height:1.55; margin-bottom:.8rem; }
+
+/* ---------- 1. Scene graph phases ---------- */
+.phase { display:flex; gap:.7rem; padding:.55rem .7rem; border-radius:8px; border:1px solid transparent; cursor:pointer;
+  transition: background .2s, border-color .2s; margin-bottom:.25rem; }
+.phase:hover { background:var(--soft); }
+.phase .dot { flex:none; width:1.6rem; height:1.6rem; border-radius:50%; background:var(--soft); border:1px solid var(--rule);
+  display:flex; align-items:center; justify-content:center; font-size:.78rem; font-weight:700; color:var(--muted); transition:all .2s; }
+.phase h5 { font:600 .95rem 'Google Sans','Noto Sans',sans-serif; color:var(--heading); margin:0 0 .1rem; }
+.phase p { font-size:.84rem; line-height:1.45; color:var(--muted); margin:0; }
+.phase.is-active { background:var(--accent-soft); border-color:var(--accent); }
+.phase.is-active .dot { background:var(--accent); border-color:var(--accent); color:var(--bg); }
+.phase-bar { height:3px; background:var(--rule); border-radius:3px; margin-top:.5rem; overflow:hidden; }
+.phase-bar span { display:block; height:100%; width:0; background:var(--accent); transition: width .1s linear; }
+
+details.format { margin-top:1rem; border:1px solid var(--rule); border-radius:8px; background:var(--soft); }
+details.format summary { cursor:pointer; padding:.6rem .8rem; font-size:.86rem; font-weight:600; color:var(--accent); }
+details.format .note { font-size:.78rem; color:var(--muted); padding:0 .8rem .4rem; font-style:italic; }
+pre.json { background:transparent; margin:0; padding:.2rem .8rem .8rem; font-size:.76rem; line-height:1.5; color:var(--text); white-space:pre-wrap; }
+.j-k { color:#8250df; } .j-s { color:#0a7d55; } .j-acc { color:#1a7f37; font-weight:700; } .j-blk { color:#cf222e; font-weight:700; }
+
+/* ---------- 2. Plan steps ---------- */
+.tuple-legend { display:flex; flex-wrap:wrap; gap:.35rem; align-items:center; font-size:.8rem; color:var(--muted); margin-bottom:.8rem; }
+.tuple-legend .eq { font-family: 'Noto Sans',sans-serif; margin-right:.2rem; }
+.chip { display:inline-block; padding:.12rem .5rem; border-radius:999px; font-size:.78rem; font-weight:600; border:1px solid transparent;
+  background: color-mix(in srgb, var(--c) 14%, transparent); color: var(--c); transition: box-shadow .15s, opacity .15s; }
+.f-primitive { --c:#1f6feb; } .f-target { --c:#1a7f37; } .f-mode { --c:#9a6700; } .f-contact { --c:#cf222e; } .f-side { --c:#8250df; }
+@media (prefers-color-scheme: dark) {
+  .f-primitive { --c:#79b8ff; } .f-target { --c:#56d364; } .f-mode { --c:#e3b341; } .f-contact { --c:#ff7b72; } .f-side { --c:#d2a8ff; }
+  .j-k { color:#d2a8ff; } .j-s { color:#7ee787; } .j-acc { color:#56d364; } .j-blk { color:#ff7b72; }
+}
+.tuple-legend .chip { cursor:help; }
+.plan.dim .chip { opacity:.35; }
+.plan.dim .chip.hl { opacity:1; box-shadow: 0 0 0 2px var(--c); }
+
+.step { border:1px solid var(--rule); border-radius:10px; padding:.7rem .85rem; margin-bottom:.6rem; background:var(--card);
+  transition: border-color .2s, box-shadow .2s, opacity .2s; opacity:.55; }
+.step.is-active { border-color:var(--accent); box-shadow:0 2px 12px rgba(47,93,138,.15); opacity:1; }
+.step .step-h { display:flex; justify-content:space-between; align-items:center; margin-bottom:.45rem; }
+.step .step-h b { font:600 .9rem 'Google Sans','Noto Sans',sans-serif; color:var(--heading); }
+.step .now { font-size:.72rem; font-weight:700; color:var(--accent); opacity:0; transition: opacity .2s; }
+.step.is-active .now { opacity:1; }
+.step .fields { display:flex; flex-wrap:wrap; gap:.3rem; }
+.step .fields .chip small { font-weight:400; opacity:.75; margin-right:.25rem; }
+
+/* ---------- 3. Stage & validation ---------- */
+.stage { border:1px solid var(--rule); border-radius:10px; padding:.8rem .9rem; background:var(--card); }
+.stage-h { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:.4rem; }
+.stage-h b { font:600 .95rem 'Google Sans','Noto Sans',sans-serif; color:var(--heading); }
+.stage-h span { font-size:.78rem; color:var(--muted); }
+.goal { font-size:.85rem; line-height:1.45; background:var(--soft); border-radius:6px; padding:.45rem .6rem; margin-bottom:.7rem; }
+.cond-title { display:flex; justify-content:space-between; align-items:center; font-size:.78rem; font-weight:700; text-transform:uppercase;
+  letter-spacing:.04em; color:var(--muted); margin:.5rem 0 .3rem; }
+.verdict { font-size:.72rem; font-weight:700; padding:.1rem .5rem; border-radius:999px; text-transform:none; letter-spacing:0;
+  background:var(--soft); color:var(--muted); transition: all .25s; }
+.verdict.ok { background:#dafbe1; color:#1a7f37; }
+@media (prefers-color-scheme: dark) { .verdict.ok { background:#12361f; color:#56d364; } }
+ul.conds { list-style:none; margin:0; padding:0; }
+ul.conds li { display:flex; align-items:center; gap:.5rem; font-size:.84rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  padding:.22rem 0; color:var(--text); }
+.ck { flex:none; width:1.1rem; height:1.1rem; border-radius:50%; border:2px solid var(--rule); display:inline-flex; align-items:center;
+  justify-content:center; font-size:.7rem; color:transparent; transition: all .25s; }
+li.ok .ck { background:#1a7f37; border-color:#1a7f37; color:#fff; }
+.stage-note { font-size:.8rem; color:var(--muted); margin-top:.7rem; line-height:1.45; }
+
+.ip-video video { width:100%; display:block; border-radius:8px; background:#000; }
+.ip-video .figure-caption { font-size:.82rem; }

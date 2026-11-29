@@ -112,3 +112,76 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 });
+
+// ---------- Inside the Pipeline: tabs and video-synced annotations ----------
+document.addEventListener('DOMContentLoaded', function () {
+  if (!document.getElementById('inside')) return;
+  // Tabs: play only the visible video.
+  var tabs = document.querySelectorAll('.ip-tab');
+  var panels = document.querySelectorAll('.ip-panel');
+  tabs.forEach(function (t) {
+    t.addEventListener('click', function () {
+      tabs.forEach(function (x) { x.classList.toggle('is-active', x === t); });
+      panels.forEach(function (p) {
+        var on = p.id === t.dataset.panel;
+        p.classList.toggle('is-active', on);
+        var v = p.querySelector('video');
+        if (on) { v.currentTime = 0; v.play(); } else { v.pause(); }
+      });
+    });
+  });
+
+  // Items with data-start/data-end follow the video and seek it on click.
+  function syncList(container, selector, onTime) {
+    var v = document.getElementById(container.dataset.video);
+    var items = container.querySelectorAll(selector);
+    items.forEach(function (it) {
+      it.addEventListener('click', function () { v.currentTime = parseFloat(it.dataset.start) + 0.05; v.play(); });
+    });
+    v.addEventListener('timeupdate', function () {
+      var t = v.currentTime;
+      items.forEach(function (it) {
+        it.classList.toggle('is-active', t >= parseFloat(it.dataset.start) && t < parseFloat(it.dataset.end));
+      });
+      if (onTime) onTime(t, v);
+    });
+  }
+
+  var phases = document.querySelector('.phases');
+  var bar = phases.querySelector('.phase-bar span');
+  syncList(phases, '.phase', function (t, v) { bar.style.width = (100 * t / (v.duration || 1)) + '%'; });
+
+  syncList(document.querySelector('.plan'), '.step');
+
+  // Plan legend: highlight one field type across all steps.
+  var plan = document.querySelector('.plan');
+  document.querySelectorAll('.tuple-legend .chip').forEach(function (c) {
+    c.addEventListener('mouseenter', function () {
+      plan.classList.add('dim');
+      plan.querySelectorAll('.' + c.dataset.f).forEach(function (x) { x.classList.add('hl'); });
+    });
+    c.addEventListener('mouseleave', function () {
+      plan.classList.remove('dim');
+      plan.querySelectorAll('.hl').forEach(function (x) { x.classList.remove('hl'); });
+    });
+  });
+
+  // Stage: pre-conditions validated before deploy, post-conditions after execution.
+  var stage = document.querySelector('.stage');
+  var v3 = document.getElementById(stage.dataset.video);
+  var tPre = parseFloat(stage.dataset.pre), tPost = parseFloat(stage.dataset.post);
+  function mark(listId, verdictId, ok) {
+    document.querySelectorAll('#' + listId + ' li').forEach(function (li, i) {
+      setTimeout(function () { li.classList.toggle('ok', ok); }, ok ? i * 120 : 0);
+    });
+    var vd = document.getElementById(verdictId);
+    vd.textContent = ok ? 'satisfied' : 'pending';
+    vd.classList.toggle('ok', ok);
+  }
+  var state = { pre: null, post: null };
+  v3.addEventListener('timeupdate', function () {
+    var t = v3.currentTime, pre = t >= tPre, post = t >= tPost;
+    if (pre !== state.pre) { mark('c-pre', 'v-pre', pre); state.pre = pre; }
+    if (post !== state.post) { mark('c-post', 'v-post', post); state.post = post; }
+  });
+});

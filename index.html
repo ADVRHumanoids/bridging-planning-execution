@@ -27,7 +27,7 @@
   <link rel="stylesheet" href="./static/css/fontawesome.all.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
   <!-- Bump ?v= on every CSS/JS change so browsers fetch the new files instead of cached ones. -->
-  <link rel="stylesheet" href="./static/css/index.css?v=6">
+  <link rel="stylesheet" href="./static/css/index.css?v=7">
   <script defer src="./static/js/fontawesome.all.min.js"></script>
 </head>
 <body>
@@ -250,6 +250,158 @@
     </div>
   </div>
 </section>
+
+<!-- ============================== INSIDE THE PIPELINE ============================== -->
+<section class="section" id="inside">
+  <div class="container is-medium-wide">
+    <h2 class="title is-3 has-text-centered">Inside the Pipeline</h2>
+    <div class="content has-text-centered results-intro">
+      <p>What each module actually produces on the real robot. Click a step to jump to it in the video.</p>
+    </div>
+
+    <div class="ip-tabs" role="tablist">
+      <button class="ip-tab is-active" data-panel="p1" role="tab"><span class="n">1</span>Scene graph</button>
+      <button class="ip-tab" data-panel="p2" role="tab"><span class="n">2</span>Manipulation plan</button>
+      <button class="ip-tab" data-panel="p3" role="tab"><span class="n">3</span>Stage &amp; validation</button>
+    </div>
+
+    <!-- ================= 1. SCENE GRAPH ================= -->
+    <div class="ip-panel is-active" id="p1">
+      <div class="columns is-variable is-5">
+        <div class="column is-7 ip-video">
+          <video id="v1" muted loop playsinline autoplay preload="auto">
+            <source src="./static/videos/inside_scene_graph.mp4" type="video/mp4">
+          </video>
+          <p class="figure-caption"><em>Fragile Box</em> &middot; 5&times;</p>
+        </div>
+        <div class="column is-5">
+          <p class="ip-task">Task: <q>Grasp the white box.</q></p>
+          <div class="phases" data-video="v1">
+            <div class="phase" data-start="0" data-end="1.8">
+              <span class="dot">1</span>
+              <div><h5>Objects</h5><p>White box, green box (fragile), blue box.</p></div>
+            </div>
+            <div class="phase" data-start="1.8" data-end="4.2">
+              <span class="dot">2</span>
+              <div><h5>Spatial relations</h5><p>Green and blue boxes <em>on top of</em> the white box; blue box <em>right of</em> the green box.</p></div>
+            </div>
+            <div class="phase" data-start="4.2" data-end="6.6">
+              <span class="dot">3</span>
+              <div><h5>Per-side accessibility</h5><p>The gap between the green and blue boxes is too narrow for the end-effector: their facing sides are blocked.</p></div>
+            </div>
+            <div class="phase" data-start="6.6" data-end="8.6">
+              <span class="dot">4</span>
+              <div><h5>End-effector states</h5><p>Both end-effectors are free.</p></div>
+            </div>
+            <div class="phase" data-start="8.6" data-end="99">
+              <span class="dot">5</span>
+              <div><h5>Execution</h5><p>The obstacles are cleared before grasping the target: the non-fragile blue box is pushed first.</p></div>
+            </div>
+            <div class="phase-bar"><span></span></div>
+          </div>
+
+          <details class="format">
+            <summary>Scene-graph format</summary>
+            <div class="note">Format example from a simulated scene, not from the run shown in the video.</div>
+<pre class="json">{<span class="j-k">"name"</span>: <span class="j-s">"green_box"</span>,
+ <span class="j-k">"category"</span>: <span class="j-s">"box"</span>, <span class="j-k">"color"</span>: <span class="j-s">"green"</span>,
+ <span class="j-k">"sides"</span>: {
+   <span class="j-k">"left"</span>:   <span class="j-acc">"accessible"</span>,
+   <span class="j-k">"right"</span>:  <span class="j-acc">"accessible"</span>,
+   <span class="j-k">"front"</span>:  <span class="j-acc">"accessible"</span>,
+   <span class="j-k">"back"</span>:   <span class="j-blk">"not reachable"</span>,
+   <span class="j-k">"top"</span>:    <span class="j-blk">"blocked by black_cup_1, black_cup_2"</span>,
+   <span class="j-k">"bottom"</span>: <span class="j-blk">"blocked by the table"</span> }}
+{<span class="j-k">"name"</span>: <span class="j-s">"end_effector_left"</span>, <span class="j-k">"grasping"</span>: <span class="j-s">"nothing"</span>}
+{<span class="j-k">"subject"</span>: <span class="j-s">"black_cup_1"</span>, <span class="j-k">"relation"</span>: <span class="j-s">"on top of"</span>, <span class="j-k">"object"</span>: <span class="j-s">"green_box"</span>}</pre>
+          </details>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= 2. MANIPULATION PLAN ================= -->
+    <div class="ip-panel" id="p2">
+      <div class="columns is-variable is-5">
+        <div class="column is-7 ip-video">
+          <video id="v2" muted loop playsinline preload="auto">
+            <source src="./static/videos/inside_plan.mp4" type="video/mp4">
+          </video>
+          <p class="figure-caption"><em>Stacked Boxes</em> &middot; 5&times;</p>
+        </div>
+        <div class="column is-5">
+          <p class="ip-task">Task: <q>Pick up the white box.</q></p>
+          <p class="ip-lead">Each action is a structured tuple. Hover a field to see it across the plan.</p>
+          <div class="tuple-legend">
+            <span class="eq"><em>a<sub>k</sub></em> =</span>
+            <span class="chip f-primitive" data-f="f-primitive" title="Action concept: grasp, place, push, release">primitive</span>
+            <span class="chip f-target" data-f="f-target" title="Object or location of interaction">target</span>
+            <span class="chip f-mode" data-f="f-mode" title="Single-arm or dual-arm">mode</span>
+            <span class="chip f-contact" data-f="f-contact" title="With or without claw">contact</span>
+            <span class="chip f-side" data-f="f-side" title="Sides of the object to be touched">side</span>
+          </div>
+          <div class="plan" data-video="v2">
+            <div class="step" data-start="0" data-end="3.9">
+              <div class="step-h"><b>Step 1</b><span class="now">&#9679; executing</span></div>
+              <div class="fields">
+                <span class="chip f-primitive">push</span>
+                <span class="chip f-target">red_box</span>
+                <span class="chip f-mode">right arm</span>
+                <span class="chip f-contact">w/o claw</span>
+                <span class="chip f-side">front</span>
+              </div>
+            </div>
+            <div class="step" data-start="3.9" data-end="99">
+              <div class="step-h"><b>Step 2</b><span class="now">&#9679; executing</span></div>
+              <div class="fields">
+                <span class="chip f-primitive">grasp</span>
+                <span class="chip f-target">white_box</span>
+                <span class="chip f-mode">dual-arm symmetric</span>
+                <span class="chip f-contact">w/o claw</span>
+                <span class="chip f-side">right &amp; left</span>
+              </div>
+            </div>
+          </div>
+          <p class="stage-note">The red box rests on top of the target, so the planner first pushes it away from its accessible front side, then grasps the white box with both arms.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= 3. STAGE & VALIDATION ================= -->
+    <div class="ip-panel" id="p3">
+      <div class="columns is-variable is-5">
+        <div class="column is-7 ip-video">
+          <video id="v3" muted loop playsinline preload="auto">
+            <source src="./static/videos/inside_stage.mp4" type="video/mp4">
+          </video>
+          <p class="figure-caption"><em>Bottles on Box</em> &middot; 5&times;</p>
+        </div>
+        <div class="column is-5">
+          <p class="ip-task">Task: <q>Grasp the white box.</q></p>
+          <div class="stage" data-video="v3" data-pre="0.6" data-post="8.2">
+            <div class="stage-h"><b>Stage 1</b><span>steps 1 &amp; 3, in parallel</span></div>
+            <div class="goal">Grasp cup_1 with the left end-effector and cup_2 with the right end-effector.</div>
+
+            <div class="cond-title">Pre-conditions <span class="verdict" id="v-pre">pending</span></div>
+            <ul class="conds" id="c-pre">
+              <li><span class="ck">&#10003;</span>end_effector_left is grasping nothing</li>
+              <li><span class="ck">&#10003;</span>end_effector_right is grasping nothing</li>
+              <li><span class="ck">&#10003;</span>cup_1 is on top of box_1</li>
+              <li><span class="ck">&#10003;</span>cup_2 is on top of box_1</li>
+            </ul>
+
+            <div class="cond-title">Post-conditions <span class="verdict" id="v-post">pending</span></div>
+            <ul class="conds" id="c-post">
+              <li><span class="ck">&#10003;</span>end_effector_left is grasping cup_1</li>
+              <li><span class="ck">&#10003;</span>end_effector_right is grasping cup_2</li>
+            </ul>
+          </div>
+          <p class="stage-note">Two compatible actions run concurrently, one per arm. Pre-conditions are checked before the stage is deployed and post-conditions after it; a violated condition would trigger repeat, modify or replan.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 
 <!-- ============================== RECOVERY ============================== -->
 <section class="section" id="recovery">
@@ -510,6 +662,6 @@
   </div>
 </footer>
 
-<script src="./static/js/index.js?v=6"></script>
+<script src="./static/js/index.js?v=7"></script>
 </body>
 </html>
