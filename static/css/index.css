@@ -132,65 +132,6 @@ a {
 
 
 /* ==========================================================================
-   Section navigation (sticky)
-   ========================================================================== */
-.section-nav {
-  position: sticky;
-  top: 0;
-  z-index: 30;
-  background: var(--nav-bg);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border-top: 1px solid var(--rule);
-  border-bottom: 1px solid var(--rule);
-}
-
-.section-nav-inner {
-  display: flex;
-  justify-content: center;
-  gap: 0.25rem;
-  max-width: 960px;
-  margin: 0 auto;
-  padding: 0.4rem 1rem;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.section-nav-inner::-webkit-scrollbar {
-  display: none;
-}
-
-.section-nav a {
-  font-family: 'Google Sans', 'Noto Sans', sans-serif;
-  font-size: 0.92rem;
-  color: var(--muted);
-  padding: 0.3rem 0.75rem;
-  border-radius: 999px;
-  white-space: nowrap;
-  transition: background 0.15s, color 0.15s;
-}
-
-.section-nav a:hover {
-  color: var(--accent);
-  background: var(--accent-soft);
-}
-
-.section-nav a.is-current {
-  color: var(--accent);
-  background: var(--accent-soft);
-  font-weight: 600;
-}
-
-/* Anchored sections land below the sticky bar. */
-section[id] {
-  scroll-margin-top: 3.2rem;
-}
-
-html {
-  scroll-behavior: smooth;
-}
-
-/* ==========================================================================
    TL;DR, video, abstract
    ========================================================================== */
 .tldr {
@@ -498,30 +439,17 @@ figure.paper-figure img {
   font-weight: 700;
 }
 
-/* Recovery cost and backbone: two cards of identical size. */
-.results-pair > .column {
-  display: flex;
-}
-
-.result-card {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  border: 1px solid var(--rule);
-  border-radius: 8px;
-  padding: 1rem 1rem 0.9rem;
-  background: var(--card);
-}
-
+/* Recovery cost and backbone: same width and same height, no boxes. */
 .result-media {
-  height: 290px;
+  height: 300px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .result-media img {
-  max-width: 100%;
+  width: 100%;
+  height: auto;
   max-height: 100%;
   object-fit: contain;
   /* Figure from the paper has a white background. */
@@ -531,13 +459,6 @@ figure.paper-figure img {
 
 .result-media .table {
   margin: 0;
-}
-
-.result-card .figure-caption {
-  font-size: 0.85rem;
-  margin-top: 0.75rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--rule);
 }
 
 .backbone-table {
@@ -621,17 +542,34 @@ pre.bibtex code {
 }
 
 .footer-logos {
-  text-align: center;
-  margin-bottom: 1.25rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2.5rem 4rem;
+  margin-bottom: 1.75rem;
 }
 
 .footer-logos img {
-  height: 56px;
   width: auto;
-  /* The logos have a white background: keep them on a white chip in dark mode. */
-  background: #ffffff;
-  border-radius: 6px;
-  padding: 6px 12px;
+  display: block;
+}
+
+.footer-logos .logo-unige {
+  height: 72px;
+}
+
+.footer-logos .logo-iit {
+  height: 52px;
+}
+
+@media (prefers-color-scheme: dark) {
+  /* Logos are dark on transparent: give each its own light chip. */
+  .footer-logos img {
+    background: #ffffff;
+    border-radius: 6px;
+    padding: 6px 10px;
+  }
 }
 
 /* ==========================================================================
@@ -681,7 +619,4 @@ pre.bibtex code {
     font-size: 1.8rem !important;
   }
 
-  .section-nav-inner {
-    justify-content: flex-start;
-  }
 }

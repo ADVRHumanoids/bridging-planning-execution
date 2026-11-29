@@ -52,25 +52,6 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   });
 
-  // ---------- Section navigation: mark the section in view ----------
-  var navLinks = document.querySelectorAll('.section-nav a');
-  if ('IntersectionObserver' in window && navLinks.length) {
-    var byId = {};
-    navLinks.forEach(function (a) { byId[a.getAttribute('href').slice(1)] = a; });
-    var observer = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting && byId[entry.target.id]) {
-          navLinks.forEach(function (a) { a.classList.remove('is-current'); });
-          byId[entry.target.id].classList.add('is-current');
-        }
-      });
-    }, { rootMargin: '-45% 0px -50% 0px' });
-    Object.keys(byId).forEach(function (id) {
-      var el = document.getElementById(id);
-      if (el) observer.observe(el);
-    });
-  }
-
   // ---------- BibTeX copy button ----------
   var copyBtn = document.getElementById('copy-bibtex');
   var code = document.getElementById('bibtex-code');

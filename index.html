@@ -27,7 +27,7 @@
   <link rel="stylesheet" href="./static/css/fontawesome.all.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
   <!-- Bump ?v= on every CSS/JS change so browsers fetch the new files instead of cached ones. -->
-  <link rel="stylesheet" href="./static/css/index.css?v=4">
+  <link rel="stylesheet" href="./static/css/index.css?v=5">
   <script defer src="./static/js/fontawesome.all.min.js"></script>
 </head>
 <body>
@@ -91,18 +91,6 @@
     </div>
   </div>
 </section>
-
-<!-- ============================== NAVIGATION ============================== -->
-<nav class="section-nav" aria-label="Sections">
-  <div class="section-nav-inner">
-    <a href="#abstract">Abstract</a>
-    <a href="#method">Method</a>
-    <a href="#recovery">Recovery</a>
-    <a href="#scenarios">Scenarios</a>
-    <a href="#results">Results</a>
-    <a href="#BibTeX">BibTeX</a>
-  </div>
-</nav>
 
 <!-- ============================== TL;DR ============================== -->
 <section class="section pb-4">
@@ -447,40 +435,36 @@
       non-execution-aware planner always fails.
     </p>
 
-    <div class="columns is-variable is-4 mt-5 results-pair">
+    <div class="columns is-variable is-6 mt-5 results-pair">
       <div class="column is-6">
-        <div class="result-card">
-          <h3 class="result-title">Recovery cost</h3>
-          <div class="result-media">
-            <img src="./static/images/fig5_vlm_queries.png"
-                 alt="Average number of VLM queries spent per recovery decision in six scenarios, split into repeat, modify and replan, compared with the binary validator at 3 queries.">
-          </div>
-          <p class="figure-caption">
-            Average VLM queries per recovery decision. Repeat costs 1 query, modify 2 and replan 3;
-            the dashed line is the binary validator, which always replans.
-          </p>
+        <h3 class="result-title">Recovery cost</h3>
+        <div class="result-media">
+          <img src="./static/images/fig5_vlm_queries.png"
+               alt="Average number of VLM queries spent per recovery decision in six scenarios, split into repeat, modify and replan, compared with the binary validator at 3 queries.">
         </div>
+        <p class="figure-caption">
+          Average VLM queries per recovery decision. Repeat costs 1 query, modify 2 and replan 3;
+          the dashed line is the binary validator, which always replans.
+        </p>
       </div>
       <div class="column is-6">
-        <div class="result-card">
-          <h3 class="result-title">Backbone comparison</h3>
-          <div class="result-media">
-            <table class="table is-fullwidth results-table backbone-table">
-              <thead>
-                <tr><th>Backbone</th><th>SR</th><th>Latency</th></tr>
-              </thead>
-              <tbody>
-                <tr><td>Gemini Robotics-ER 1.6</td><td>73.3%</td><td>41.9&nbsp;s</td></tr>
-                <tr><td>GPT-5.2</td><td>5.0%</td><td>34.6&nbsp;s</td></tr>
-                <tr><td>GPT-o3</td><td>80.0%</td><td>91.4&nbsp;s</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <p class="figure-caption">
-            Averaged over Boxes Aside, Scene Update and Long Horizon; latency sums perception,
-            planning, scheduling and validation. GPT-5.2 fails mainly in long-horizon planning.
-          </p>
+        <h3 class="result-title">Backbone comparison</h3>
+        <div class="result-media">
+          <table class="table is-fullwidth results-table backbone-table">
+            <thead>
+              <tr><th>Backbone</th><th>SR</th><th>Latency</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Gemini Robotics-ER 1.6</td><td>73.3%</td><td>41.9&nbsp;s</td></tr>
+              <tr><td>GPT-5.2</td><td>5.0%</td><td>34.6&nbsp;s</td></tr>
+              <tr><td>GPT-o3</td><td>80.0%</td><td>91.4&nbsp;s</td></tr>
+            </tbody>
+          </table>
         </div>
+        <p class="figure-caption">
+          Averaged over Boxes Aside, Scene Update and Long Horizon; latency sums perception,
+          planning, scheduling and validation. GPT-5.2 fails mainly in long-horizon planning.
+        </p>
       </div>
     </div>
   </div>
@@ -495,11 +479,14 @@
         <span class="icon is-small"><i class="far fa-copy"></i></span>
         <span class="copy-label">Copy</span>
       </button>
-      <pre class="bibtex"><code id="bibtex-code">@inproceedings{cuzzocrea2026bridging,
-  title     = {Bridging Task Planning and Execution for Language-Conditioned Bimanual Manipulation},
-  author    = {Cuzzocrea, Emanuele and Iannotti, Giuseppina and Rossini, Luca and Laurenzi, Arturo and Tsagarakis, Nikolaos},
-  booktitle = {IEEE-RAS International Conference on Humanoid Robots (Humanoids)},
-  year      = {2026}
+      <pre class="bibtex"><code id="bibtex-code">@misc{cuzzocrea2026bridgingtaskplanningexecution,
+      title={Bridging Task Planning and Execution for Language-Conditioned Bimanual Manipulation}, 
+      author={Emanuele Cuzzocrea and Giuseppina Iannotti and Luca Rossini and Arturo Laurenzi and Nikos Tsagarakis},
+      year={2026},
+      eprint={2611.12409},
+      archivePrefix={arXiv},
+      primaryClass={cs.RO},
+      url={https://arxiv.org/abs/2611.12409}, 
 }</code></pre>
     </div>
   </div>
@@ -509,8 +496,8 @@
 <footer class="footer">
   <div class="container is-max-desktop">
     <div class="footer-logos">
-      <img src="./static/images/logos_unige_iit.png"
-           alt="Università di Genova and Istituto Italiano di Tecnologia &ndash; Humanoids and Human Centered Mechatronics">
+      <img src="./static/images/logo_unige.png" alt="Università di Genova" class="logo-unige">
+      <img src="./static/images/logo_iit_hhcm.png" alt="Istituto Italiano di Tecnologia &ndash; Humanoids and Human Centered Mechatronics" class="logo-iit">
     </div>
     <div class="content has-text-centered">
       <p>
@@ -523,6 +510,6 @@
   </div>
 </footer>
 
-<script src="./static/js/index.js?v=4"></script>
+<script src="./static/js/index.js?v=5"></script>
 </body>
 </html>
