@@ -427,6 +427,350 @@
   }
   function stageAt(tv) { return STAGES.filter(function (x) { return tv >= x.t0 && tv < x.t1; })[0] || STAGES[STAGES.length - 1]; }
 
+  // ======================= VALIDATION & RECOVERY =======================
+  // One real robot clip per strategy (5x). The clip pauses at the failure while the validation loop is shown.
+  // Texts follow the log format and the recovery module's own reasons; per-clip details are reconstructed from the videos (to verify).
+  var REASON = {
+    progress: 'The postcondition validator observed the scene moving closer to satisfying the postcondition between I_pre and I_post, even though it is not yet fully satisfied.',
+    noMod: 'No concrete symbolic modification is supported.',
+    replanOk: 'Global replanning remains available from the latest observed world state.',
+    noChange: 'The completed action produced no verified target-state change and no postcondition improvement.',
+    modOk: 'At least one explicit, represented symbolic change is supported by the failure report.',
+    notApplicable: 'The current scene no longer supports the failed local stage.'
+  };
+  var CASES = {
+    repeat: {
+      clip: './static/videos/recovery_repeat.mp4', a: 7.6, ok: 12.8,
+      src: '<em>Bottle Failure</em> &middot; &ldquo;Pick up the bottle&rdquo; &middot; 5&times;',
+      goal: 'Grasp the bottle with the right end-effector.',
+      act: ['grasp', 'bottle', 'single-arm (right)', 'with claw', 'right & left'], short: 'Grasp bottle', short2: 'Grasp bottle (again)',
+      post: [{ c: 'end_effector_right is grasping bottle.', ok: false,
+               why: 'The right end-effector has reached the bottle, but it is not grasping it.' }],
+      cand: { repeat: [true, REASON.progress], modify: [false, REASON.noMod], replan: [true, REASON.replanOk] },
+      dec: 'repeat', decWhy: 'Progress was observed and the stage still applies: the same action is executed again.',
+      outcome: '<div class="cond-title">Attempt 2 &middot; same action</div>',
+      done: '<ul class="vc"><li><span class="ic y">&#10003;</span><span class="c">end_effector_right is grasping bottle.</span><span class="why">Post-condition satisfied: the stage is completed.</span></li></ul>'
+    },
+    modify: {
+      clip: './static/videos/recovery_modify.mp4', a: 9.2, ok: 14.6,
+      src: '<em>Push Failure</em> &middot; &ldquo;Move the red box away from the white box&rdquo; &middot; 5&times;',
+      goal: 'Push red_box away from white_box with the right arm.',
+      act: ['push', 'red_box', 'single-arm (right)', 'without claw', 'right'], short: 'Push red_box', short2: 'Push red_box from the back',
+      post: [{ c: 'red_box is away from white_box.', ok: false,
+               why: 'The red box has not moved between the pre and post images.' }],
+      cand: { repeat: [false, REASON.noChange], modify: [true, REASON.modOk], replan: [true, REASON.replanOk] },
+      dec: 'modify', decWhy: 'The failure report supports concrete changes to symbolic fields already represented by the action.',
+      outcome: '<div class="cond-title">Attempt 2 &middot; modified action</div>' +
+        '<div class="diff"><span class="mono">Object contact side:</span><span class="chip f-side old">right</span>&rarr;<span class="chip f-side">back</span></div>',
+      done: '<ul class="vc"><li><span class="ic y">&#10003;</span><span class="c">red_box is away from white_box.</span><span class="why">Post-condition satisfied: the stage is completed.</span></li></ul>'
+    },
+    replan: {
+      clip: './static/videos/recovery_replan.mp4', a: 9.6, ok: 21.4,
+      src: '<em>Stacked Boxes w/ Failure</em> &middot; &ldquo;Grasp the white box&rdquo; &middot; 5&times;',
+      goal: 'Grasp red_box with both arms.',
+      act: ['grasp', 'red_box', 'dual-arm symmetric', 'without claw', 'right & left'], short: 'Grasp red_box', short2: 'New plan: push red_box',
+      post: [{ c: 'end_effector_left is grasping red_box.', ok: false, why: 'The grasp was prevented: the red box is still on top of the white box.' },
+             { c: 'end_effector_right is grasping red_box.', ok: false, why: 'The grasp was prevented: the red box is still on top of the white box.' }],
+      cand: { repeat: [false, REASON.notApplicable], modify: [false, REASON.noMod], replan: [true, REASON.replanOk] },
+      dec: 'replan', decWhy: 'No local recovery strategy is sufficiently supported by the available evidence; replan from the latest world state.',
+      outcome: '<div class="cond-title">New plan from the current scene</div><div class="newplan">' +
+        [['push', 'red_box', 'single-arm (right)', 'without claw', 'back'],
+         ['grasp', 'white_box', 'dual-arm symmetric', 'without claw', 'right & left']].map(function (a, i) {
+          return '<div class="fields"><span class="k">Step ' + (i + 1) + '</span>' + chips(a) + '</div>';
+        }).join('') + '</div>',
+      done: '<ul class="vc"><li><span class="ic y">&#10003;</span><span class="c">end_effector_left/right are grasping white_box.</span><span class="why">The task goal is reached.</span></li></ul>'
+    }
+  };
+  var CASE_ORDER = ['repeat', 'modify', 'replan'];
+  CASE_ORDER.forEach(function (k) { CASES[k].key = k; });
+  function chips(a) {
+    return '<span class="chip f-primitive">' + a[0] + '</span><span class="chip f-target">' + a[1] + '</span><span class="chip f-mode">' + a[2] +
+      '</span><span class="chip f-contact">' + a[3] + '</span><span class="chip f-side">' + a[4] + '</span>';
+  }
+  // Story clock: video 0..a, hold (validation shown, video paused), video a..end.
+  var HOLD_B = [0, 1.8, 4.0, 7.0, 9.4], VEND = 21.9, MOD_DT = 3.6;
+  function HD(C) { return HOLD_B[4] + USES[C.key].length * MOD_DT + 0.4; }   // validation hold for this case
+  var BL = ['Execute the stage', 'Validate post-conditions', 'Post-condition violated', 'Recovery candidates', 'Decision', 'Re-invoke modules', 'Resume', 'Stage completed'];
+  function beats(C) { var H = HD(C); return [0, C.a, C.a + HOLD_B[1], C.a + HOLD_B[2], C.a + HOLD_B[3], C.a + HOLD_B[4], C.a + H, C.a + H + (C.ok - C.a)]; }
+  // Table II of the paper: modules re-invoked by each strategy (each one is a VLM query).
+  var MODS = [['perc', 'Scene Perception'], ['rev', 'Action Revision'], ['plan', 'Manip. Planning'], ['sched', 'Scheduler']];
+  var USES = { repeat: ['perc'], modify: ['perc', 'rev'], replan: ['perc', 'plan', 'sched'] };
+  function vlen(C) { return VEND + HD(C); }
+  function vidAt(C, st) { var H = HD(C); return st < C.a ? st : st < C.a + H ? C.a : st - H; }
+
+  var vf = document.getElementById('vf');
+  function vel(tag, attrs, parent) { return el(tag, attrs, parent || vf); }
+  var vdefs = vel('defs', {});
+  [['vfa', 'var(--rule)'], ['vfa-on', 'var(--accent)'], ['vfa-red', '#e5534b'], ['vfa-green', '#2da44e']].forEach(function (m) {
+    var mk = vel('marker', { id: m[0], viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto' }, vdefs);
+    vel('path', { d: 'M0,0 L10,5 L0,10 z', style: 'fill:' + m[1] }, mk);
+  });
+  var gEdgesV = vel('g', {}), gNodesV = vel('g', {});
+  var VN = {
+    exec:    { x: 6,   y: 72,  w: 138, h: 50, t: 'Execute stage', s: 'stage' },
+    check:   { x: 174, y: 72,  w: 138, h: 50, t: 'Validator', s: 'post-conditions' },
+    next:    { x: 174, y: 6,   w: 138, h: 34, t: 'Next stage' },
+    analyse: { x: 342, y: 72,  w: 138, h: 50, t: 'Failure analysis', s: 'failure report' },
+    repeat:  { x: 516, y: 6,   w: 118, h: 50, t: 'Repeat', s: '1 VLM query' },
+    modify:  { x: 516, y: 72,  w: 118, h: 50, t: 'Modify', s: '2 VLM queries' },
+    replan:  { x: 516, y: 138, w: 118, h: 50, t: 'Replan', s: '3 VLM queries' }
+  };
+  Object.keys(VN).forEach(function (k) {
+    var n = VN[k], g = vel('g', { 'class': 'vf-node' }, gNodesV);
+    vel('rect', { x: n.x, y: n.y, width: n.w, height: n.h }, g);
+    vel('text', { x: n.x + n.w / 2, y: n.y + n.h / 2 - (n.s ? 8 : 0) }, g).textContent = n.t;
+    n.sub = vel('text', { 'class': 'sub', x: n.x + n.w / 2, y: n.y + n.h / 2 + 10 }, g); n.sub.textContent = n.s || '';
+    if (n.y && k !== 'exec' && k !== 'check' && k !== 'analyse' && k !== 'next') {
+      n.mark = vel('g', { 'class': 'mark' }, g);
+      vel('circle', { cx: n.x + n.w - 2, cy: n.y + 2, r: 9 }, n.mark);
+      n.markT = vel('text', { x: n.x + n.w - 2, y: n.y + 3, 'text-anchor': 'middle', 'dominant-baseline': 'central' }, n.mark);
+    }
+    n.g = g;
+  });
+  var VE = {};
+  function vedge(k, d, label, lx, ly, cls) {
+    var g = vel('g', { 'class': 'vf-edge ' + (cls || '') }, gEdgesV);
+    var p = vel('path', { d: d, 'marker-end': 'url(#vfa)' }, g);
+    if (label) vel('text', { x: lx, y: ly }, g).textContent = label;
+    VE[k] = { g: g, p: p };
+  }
+  vedge('e1', 'M144,97 L168,97');
+  vedge('ok', 'M243,72 L243,45', 'satisfied', 278, 62);
+  vedge('ko', 'M312,97 L336,97', 'violated', 324, 140);
+  vedge('cr', 'M480,97 L498,97 L498,31 L510,31');
+  vedge('cm', 'M480,97 L510,97');
+  vedge('cp', 'M480,97 L498,97 L498,163 L510,163');
+  vedge('rr', 'M634,31 L638,31 L638,200 L75,200 L75,128', 'retry: same action', 300, 195, 'ret');
+  vedge('rm', 'M634,97 L638,97 L638,200 L75,200 L75,128', 'retry: modified action', 300, 195, 'ret');
+  vedge('rp', 'M634,163 L638,163 L638,200 L75,200 L75,128', 'execute the new plan', 300, 195, 'ret');
+
+  // strip of the pipeline modules re-invoked by the chosen strategy
+  var gMods = vel('g', { 'class': 'vf-mods' });
+  vel('rect', { 'class': 'strip', x: 2, y: 210, width: 636, height: 52 }, gMods);
+  vel('text', { 'class': 'mt', x: 52, y: 230 }, gMods).textContent = 'Re-invoked';
+  var qText = vel('text', { 'class': 'mq', x: 52, y: 248 }, gMods);
+  var MN = {};
+  MODS.forEach(function (m, i) {
+    var x = 106 + i * 133, g = vel('g', { 'class': 'vf-mod' }, gMods);
+    vel('rect', { x: x, y: 217, width: 124, height: 38 }, g);
+    vel('text', { x: x + 62, y: 236 }, g).textContent = m[1];
+    var bd = vel('g', { 'class': 'qb' }, g);
+    vel('circle', { cx: x + 122, cy: 219, r: 8 }, bd);
+    var bt = vel('text', { x: x + 122, y: 220 }, bd);
+    MN[m[0]] = { g: g, bt: bt };
+    g.addEventListener('click', function () {
+      var C = CASES[vcase], i = USES[vcase].indexOf(m[0]);
+      if (i < 0) return;
+      vpause(); seekVal(beats(C)[5] + i * MOD_DT + 0.05); render();
+    });
+  });
+
+  // Input and output of each re-invoked module, per case (reconstructed from the videos in the log format; to verify).
+  function J(o) {                               // pretty JSON with the site's colours
+    return JSON.stringify(o, null, 1).replace(/\n\s*/g, function (m) { return '\n' + '  '.repeat(m.length - 1); })
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/"([^"]+)":/g, '<span class="j-k">"$1"</span>:')
+      .replace(/: "accessible"/g, ': <span class="j-acc">"accessible"</span>')
+      .replace(/: "(blocked[^"]*|not reachable)"/g, ': <span class="j-blk">"$1"</span>')
+      .replace(/: "([^"]*)"/g, ': <span class="j-s">"$1"</span>');
+  }
+  var IMG = '<span class="io-ic">&#9635;</span>', TXT = '<span class="io-ic">&#8801;</span>';
+  var IO = {
+    repeat: {
+      perc: { in: [IMG + 'Current image <b>I<sub>post</sub></b>', TXT + 'Object poses'],
+              out: J({ objects: [{ name: 'bottle', sides: { left: 'accessible', right: 'accessible', top: 'accessible', bottom: 'blocked by the table' } }],
+                       end_effectors: [{ name: 'end_effector_right', grasping: 'nothing' }] }),
+              note: 'The stage is then re-executed unchanged.' }
+    },
+    modify: {
+      perc: { in: [IMG + 'Current image <b>I<sub>post</sub></b>', TXT + 'Object poses'],
+              out: J({ objects: [{ name: 'red_box', sides: { right: 'accessible', back: 'accessible', left: 'blocked by white_box' } }],
+                       spatial_relationships: [{ subject: 'red_box', relation: 'right of', object: 'white_box' }] }) },
+      rev:  { in: [TXT + 'Failed action: <span class="mono">push &middot; red_box &middot; single-arm (right) &middot; without claw &middot; right</span>',
+                   TXT + 'Violated: <span class="mono">red_box is away from white_box.</span>',
+                   IMG + 'Previous attempts: <b>I<sub>pre</sub></b>, <b>I<sub>post</sub></b>',
+                   TXT + 'Values already tried in <b>L<sub>i</sub></b>: <span class="mono">side = right</span>'],
+              out: J({ modification_supported: true, modifications: [{ field: 'Object contact side', new_value: 'back',
+                       justification: 'Pushing from the right did not move the box; pushing from the back moves it away from the white box.' }] }) }
+    },
+    replan: {
+      perc: { in: [IMG + 'Current image <b>I<sub>post</sub></b>', TXT + 'Object poses'],
+              out: J({ spatial_relationships: [{ subject: 'red_box', relation: 'on top of', object: 'white_box' }],
+                       objects: [{ name: 'white_box', sides: { top: 'blocked by red_box' } }] }) },
+      plan: { in: [TXT + 'Task: <q>Grasp the white box.</q>', TXT + 'Updated scene graph',
+                   TXT + 'Failure summary: stage 1 <span class="mono">grasp red_box</span>, grasp prevented',
+                   TXT + 'Strategies already tried in <b>L<sub>i</sub></b>'],
+              out: J([{ Step_id: 1, 'Action concept': 'Push', Target: 'red_box', 'Manipulation mode': 'single-arm (right)', 'Contact mode': 'without claw', 'Object contact side': 'back' },
+                      { Step_id: 2, 'Action concept': 'Grasp', Target: 'white_box', 'Manipulation mode': 'dual-arm symmetric', 'Contact mode': 'without claw', 'Object contact side': 'right & left' }]) },
+      sched: { in: [TXT + 'New action sequence (2 steps)'],
+               out: J([{ Stage_id: 1, Step_id: [1], Local_goal: 'Push red_box off white_box.', Postconditions: ['The top of white_box is accessible.'] },
+                       { Stage_id: 2, Step_id: [2], Local_goal: 'Grasp white_box with both arms.', Postconditions: ['end_effector_left is grasping white_box.', 'end_effector_right is grasping white_box.'] }]) }
+    }
+  };
+  function ioCard(mod, n, tot) {
+    var d = IO[vcase][mod], name = MODS.filter(function (m) { return m[0] === mod; })[0][1];
+    return '<div class="mio" data-mi="' + (n - 1) + '"><div class="mio-h"><span class="qn">' + n + '</span>' + name +
+      '<span class="io-q">VLM query ' + n + ' of ' + tot + '</span></div>' +
+      '<div class="io-l">Input</div><ul class="mio-in">' + d.in.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' +
+      '<div class="io-l">Output</div><pre class="json">' + d.out + '</pre>' +
+      (d.note ? '<div class="io-note">' + d.note + '</div>' : '') + '</div>';
+  }
+
+  var valBody = document.getElementById('val-body'), valDiagram = document.getElementById('val-diagram');
+  var vv = document.getElementById('valv');
+  var caseBtns = root.querySelectorAll('.val-cases .sg-phase');
+  var vcase = null, ST = 0, vpaused = false, vblks = [], vlastBeat = -1, vlastMod = -1;
+  function buildCase(k) {
+    vcase = k;
+    var C = CASES[k];
+    caseBtns.forEach(function (b) { b.classList.toggle('is-active', b.dataset.case === k); });
+    if (vv.getAttribute('src') !== C.clip) { vv.setAttribute('src', C.clip); vv.load(); }
+    var bad = C.post.filter(function (p) { return !p.ok; }).length;
+    valBody.innerHTML =
+      '<div class="val-src">' + C.src + '</div>' +
+      '<div class="val-blk" data-k="0"><div class="goal"><b>Local goal:</b> ' + C.goal + '</div><div class="fields">' + chips(C.act) + '</div></div>' +
+      '<div class="val-blk" data-k="1"><div class="cond-title">Post-conditions <span class="verdict" data-k="2">violated</span></div><ul class="vc">' +
+        C.post.map(function (p) {
+          return '<li data-k="2"><span class="ic ' + (p.ok ? 'y">&#10003;' : 'n">&#10007;') + '</span><span class="c">' + p.c + '</span><span class="why">' + p.why + '</span></li>';
+        }).join('') + '</ul></div>' +
+      '<div class="val-blk" data-k="3"><div class="cond-title">Recovery candidates</div><ul class="vc">' +
+        CASE_ORDER.map(function (s) {
+          var c = C.cand[s];
+          return '<li data-s="' + s + '"><span class="ic ' + (c[0] ? 'y">&#10003;' : 'g">&#10007;') + '</span><span class="c">' + s + ' &middot; ' + (c[0] ? 'admissible' : 'not admissible') + '</span><span class="why">' + c[1] + '</span></li>';
+        }).join('') + '</ul></div>' +
+      '<div class="val-blk" data-k="4"><div class="val-dec">Decision: <b class="d">' + C.dec + '</b><span class="why">' + C.decWhy + '</span></div></div>' +
+      '<div class="val-blk" data-k="5"><div class="cond-title">Modules re-invoked <span class="verdict q">' + USES[k].length + ' VLM quer' + (USES[k].length > 1 ? 'ies' : 'y') + '</span></div>' +
+        '<div class="mods">' + MODS.map(function (m) {
+          var on = USES[k].indexOf(m[0]) >= 0;
+          return '<span class="mod' + (on ? ' on' : '') + '">' + (on ? '&#10003; ' : '&times; ') + m[1] + '</span>';
+        }).join('') + '</div>' +
+        USES[k].map(function (m, i) { return ioCard(m, i + 1, USES[k].length); }).join('') + '</div>' +
+      '<div class="val-blk" data-k="6">' + C.outcome + '</div>' +
+      '<div class="val-blk" data-k="7">' + C.done + '</div>';
+    vblks = valBody.querySelectorAll('[data-k]');
+    vlastBeat = -1; vlastMod = -1; valBody.scrollTop = 0;
+    VN.exec.sub.textContent = C.short;
+  }
+  function vbeat(C, t) { var b = 0; beats(C).forEach(function (x, i) { if (t >= x) b = i; }); return b; }
+  function seekVal(st) {                       // jump the story (and the clip) to st, paused
+    var C = CASES[vcase];
+    ST = Math.max(0, Math.min(st, vlen(C) - 0.01));
+    vv.pause();
+    try { vv.currentTime = vidAt(C, ST); } catch (e) {}
+  }
+  function valTick(dt) {
+    var C = CASES[vcase];
+    if (vpaused) return;
+    if (ST < C.a) {
+      if (vv.paused) vv.play().catch(function () {});
+      ST = vv.currentTime;
+      if (ST >= C.a) { vv.pause(); ST = C.a; }
+    } else if (ST < C.a + HD(C)) {
+      if (!vv.paused) vv.pause();
+      ST += dt;
+      if (ST >= C.a + HD(C)) { try { vv.currentTime = C.a; } catch (e) {} vv.play().catch(function () {}); }
+    } else {
+      if (vv.paused && !vv.ended) vv.play().catch(function () {});
+      ST = Math.max(ST, vv.currentTime + HD(C));
+      if (vv.ended || vv.currentTime >= VEND - 0.08) {     // next case, like a story: repeat -> modify -> replan
+        buildCase(CASE_ORDER[(CASE_ORDER.indexOf(vcase) + 1) % 3]); ST = 0;
+        try { vv.currentTime = 0; } catch (e) {}
+      }
+    }
+  }
+  function renderVal() {
+    var C = CASES[vcase], t = ST, b = vbeat(C, t);
+    document.getElementById('val-bar').style.width = (100 * t / vlen(C)) + '%';
+    document.getElementById('val-where').textContent = (b + 1) + ' / ' + BL.length + ' · ' + BL[b];
+    vblks.forEach(function (x) {
+      var k = +x.dataset.k;
+      if (x.classList.contains('val-blk')) x.classList.toggle('pending', k > b);
+      else x.style.visibility = k > b ? 'hidden' : '';
+    });
+    if (b !== vlastBeat) {
+      vlastBeat = b;
+      var cur = valBody.querySelector('.val-blk[data-k="' + b + '"]');
+      if (cur) valBody.scrollTop = Math.max(0, cur.offsetTop + cur.offsetHeight - valBody.clientHeight + 8);
+    }
+    valBody.querySelectorAll('li[data-s]').forEach(function (li) { li.classList.toggle('chosen', b >= 4 && li.dataset.s === C.dec); });
+    function node(k, cls) { var n = VN[k].g; ['on', 'good', 'bad', 'chosen', 'dim'].forEach(function (c) { n.classList.toggle(c, cls.indexOf(c) >= 0); }); }
+    function edge(k, cls) {
+      var e = VE[k]; ['on', 'red', 'green', 'show'].forEach(function (c) { e.g.classList.toggle(c, cls.indexOf(c) >= 0); });
+      e.p.setAttribute('marker-end', 'url(#' + (cls.indexOf('red') >= 0 ? 'vfa-red' : cls.indexOf('green') >= 0 ? 'vfa-green' : cls.indexOf('on') >= 0 ? 'vfa-on' : 'vfa') + ')');
+    }
+    var done = b >= 7;
+    VN.exec.sub.textContent = b >= 6 ? C.short2 : C.short;
+    // modules: light up one by one during the re-invoke beat, then stay lit while resuming
+    var use = USES[vcase], tm = t - beats(C)[5], nOn = b < 5 ? 0 : b > 5 ? use.length : Math.min(use.length, Math.floor(tm / MOD_DT) + 1);
+    MODS.forEach(function (m) {
+      var i = use.indexOf(m[0]), N = MN[m[0]];
+      N.g.classList.toggle('on', i >= 0 && i < nOn && !done);
+      N.g.classList.toggle('used', i >= 0 && i < nOn && done);
+      N.g.classList.toggle('off', b >= 5 && i < 0);
+      N.bt.textContent = i >= 0 ? i + 1 : '';
+    });
+    qText.textContent = b < 5 ? '' : nOn + ' VLM quer' + (nOn === 1 ? 'y' : 'ies');
+    var cards = valBody.querySelectorAll('.mio');
+    cards.forEach(function (c, i) { c.classList.toggle('pending', i >= nOn); c.classList.toggle('now', b === 5 && i === nOn - 1); });
+    if (nOn !== vlastMod) {                    // follow the newest module card
+      vlastMod = nOn;
+      var lastCard = cards[nOn - 1];
+      if (lastCard && b === 5) valBody.scrollTop = Math.max(0, lastCard.offsetTop + lastCard.offsetHeight - valBody.clientHeight + 8);
+    }
+    node('exec', b === 0 || b === 6 ? ['on'] : []);
+    node('check', b === 1 ? ['on'] : done ? ['good'] : b >= 2 ? ['bad'] : []);
+    node('next', done ? ['good'] : ['dim']);
+    node('analyse', b === 3 ? ['on'] : b >= 4 && !done ? [] : b < 3 || done ? ['dim'] : []);
+    CASE_ORDER.forEach(function (s) {
+      var n = VN[s], adm = C.cand[s][0];
+      n.mark.classList.toggle('on', b >= 3 && !done);
+      n.mark.classList.toggle('yes', adm); n.mark.classList.toggle('no', !adm);
+      n.markT.textContent = adm ? '✓' : '✗';
+      node(s, b < 3 ? ['dim'] : b >= 4 ? (s === C.dec ? (done ? [] : ['chosen']) : ['dim']) : (adm ? [] : ['dim']));
+    });
+    edge('e1', b >= 1 ? ['on'] : []);
+    edge('ok', done ? ['green'] : []);
+    edge('ko', b >= 2 && !done ? ['red'] : []);
+    ['cr', 'cm', 'cp'].forEach(function (k, i) { edge(k, b >= 4 && !done && C.dec === CASE_ORDER[i] ? ['on'] : []); });
+    var top = VE[{ repeat: 'cr', modify: 'cm', replan: 'cp' }[C.dec]].g;
+    if (gEdgesV.lastChild !== top) gEdgesV.appendChild(top);       // chosen branch above the grey ones
+    ['rr', 'rm', 'rp'].forEach(function (k, i) { edge(k, b === 6 && C.dec === CASE_ORDER[i] ? ['on', 'show'] : []); });
+  }
+  function vpause() { vpaused = true; vv.pause(); vPlayBtn(); }
+  var vPlay = document.getElementById('val-play');
+  function vPlayBtn() { vPlay.innerHTML = vpaused ? '&#9654;' : '&#10074;&#10074;'; vPlay.setAttribute('aria-label', vpaused ? 'Play' : 'Pause'); }
+  vPlay.addEventListener('click', function () {
+    vpaused = !vpaused;
+    if (vpaused) vv.pause();
+    else { var C = CASES[vcase]; if (ST >= vlen(C) - 0.05) seekVal(0); try { vv.currentTime = vidAt(C, ST); } catch (e) {} }
+    vPlayBtn(); render();
+  });
+  caseBtns.forEach(function (b) { b.addEventListener('click', function () {
+    buildCase(b.dataset.case); seekVal(0); vpaused = false; vPlayBtn(); render();
+  }); });
+  document.getElementById('val-next').addEventListener('click', function () {
+    vpause(); var C = CASES[vcase], B = beats(C), b = vbeat(C, ST);
+    if (b < B.length - 1) seekVal(B[b + 1] + 0.01);
+    else { buildCase(CASE_ORDER[(CASE_ORDER.indexOf(vcase) + 1) % 3]); seekVal(0.01); }
+    render();
+  });
+  document.getElementById('val-prev').addEventListener('click', function () {
+    vpause(); var C = CASES[vcase], B = beats(C), b = vbeat(C, ST);
+    if (ST > B[b] + 0.3) seekVal(B[b] + 0.01);
+    else if (b > 0) seekVal(B[b - 1] + 0.01);
+    else { buildCase(CASE_ORDER[(CASE_ORDER.indexOf(vcase) + 2) % 3]); seekVal(beats(CASES[vcase])[7] + 0.01); }
+    render();
+  });
+  var valHeld = false, valWasPaused = false;
+  scrub(document.getElementById('val-progress'), function (f, dragging) {
+    if (dragging && !valHeld) { valWasPaused = vpaused; vpaused = true; }
+    valHeld = dragging;
+    seekVal(vlen(CASES[vcase]) * f);
+    if (!dragging) { vpaused = valWasPaused; vPlayBtn(); }
+    render();
+  });
+  buildCase('repeat');
+
   // ======================= PLAN / EXEC VIDEO CONTROLS =======================
   var vidPaused = false, vidHeld = false;
   function vidPlay() { vidPaused = false; if (running) v.play().catch(function () {}); vidBtns(); }
@@ -473,18 +817,23 @@
   var NOTES = {
     sg: '<em>Long Horizon</em> &middot; initial scene &middot; left/right are in the robot’s frame (mirrored w.r.t. the camera)',
     plan: '<em>Long Horizon</em> &middot; 5&times; &middot; click a step to jump to it',
-    exec: '<em>Long Horizon</em> &middot; 5&times; &middot; click a stage in the timeline to jump to it'
+    exec: '<em>Long Horizon</em> &middot; 5&times; &middot; click a stage in the timeline to jump to it',
+    val: 'Failures injected on the real robot &middot; 5&times; &middot; the clip pauses while the validator decides'
   };
 
   function setTab(k) {
     tab = k;
     tabs.forEach(function (x) { x.classList.toggle('is-active', x.dataset.tab === k); });
-    ['sg', 'plan', 'exec'].forEach(function (p) { document.getElementById('tab-' + p).classList.toggle('is-active', p === k); });
+    ['sg', 'plan', 'exec', 'val'].forEach(function (p) { document.getElementById('tab-' + p).classList.toggle('is-active', p === k); });
     gantt.hidden = k !== 'exec';
     media.classList.toggle('show-video', k === 'plan' || k === 'exec');
+    media.classList.toggle('show-val', k === 'val');
     note.innerHTML = NOTES[k];
     if (k === 'sg') { v.pause(); T = 0; pinObj = null; }
+    else if (k === 'val') { v.pause(); vpaused = false; vPlayBtn(); buildCase('repeat'); ST = 0; try { vv.currentTime = 0; } catch (e) {} }
     else { v.currentTime = 0; v.playbackRate = RATE; current = null; planShown = null; vidPlay(); }
+    if (k !== 'val') vv.pause();
+    valDiagram.hidden = k !== 'val';
     render();
   }
   tabs.forEach(function (tb) { tb.addEventListener('click', function () { setTab(tb.dataset.tab); }); });
@@ -576,6 +925,7 @@
     else setStatus('');
     if (tab === 'plan') { renderPlan(); vidCtl('plan'); }
     if (tab === 'exec') { renderExec(); vidCtl('exec'); }
+    if (tab === 'val') renderVal();
   }
 
   function tick(now) {
@@ -586,12 +936,13 @@
       T += dt;
       if (T >= SG_LEN + HOLD) { T = 0; pinObj = null; }   // loop, like the videos
     }
+    if (tab === 'val') valTick(dt);
     render();
     requestAnimationFrame(tick);
   }
 
   function start() { if (running) return; running = true; last = performance.now(); if ((tab === 'plan' || tab === 'exec') && !vidPaused) v.play().catch(function () {}); requestAnimationFrame(tick); }
-  function stop() { running = false; v.pause(); }
+  function stop() { running = false; v.pause(); vv.pause(); }
 
   // Run while the section is on screen.
   setTab('sg');

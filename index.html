@@ -28,7 +28,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
   <!-- Bump ?v= on every CSS/JS change so browsers fetch the new files instead of cached ones. -->
   <link rel="stylesheet" href="./static/css/index.css?v=8">
-  <link rel="stylesheet" href="./static/css/inside2.css?v=9">
+  <link rel="stylesheet" href="./static/css/inside2.css?v=10">
   <script defer src="./static/js/fontawesome.all.min.js"></script>
 </head>
 <body>
@@ -416,6 +416,7 @@
       <button class="ip-tab is-active" data-tab="sg" role="tab"><span class="n">1</span>Scene graph</button>
       <button class="ip-tab" data-tab="plan" role="tab"><span class="n">2</span>Manipulation plan</button>
       <button class="ip-tab" data-tab="exec" role="tab"><span class="n">3</span>Scheduling &amp; execution</button>
+      <button class="ip-tab" data-tab="val" role="tab"><span class="n">4</span>Validation &amp; recovery</button>
     </div>
 
     <div class="lh-grid">
@@ -427,6 +428,12 @@
             <source src="./static/videos/inside2_long_horizon.mp4" type="video/mp4">
           </video>
           <svg viewBox="0 0 900 506" preserveAspectRatio="none" id="ov" aria-hidden="true"></svg>
+          <video id="valv" class="val-video" muted playsinline preload="auto"></video>
+        </div>
+        <p class="figure-caption" id="media-note"><em>Long Horizon</em> &middot; 10&times; &middot; left/right are in the robot&rsquo;s frame (mirrored w.r.t. the camera)</p>
+        <!-- Architecture of the validation loop (validation tab only) -->
+        <div class="val-diagram" id="val-diagram" hidden>
+          <svg viewBox="0 0 640 264" id="vf" aria-label="Validation and recovery loop"></svg>
         </div>
         <!-- Gantt (execution tab only) -->
         <div class="gantt" id="gantt" hidden>
@@ -437,7 +444,6 @@
           <div class="g-axis"><span>0 s</span><span>video time</span><span id="g-end"></span></div>
           <div class="par-note"><i></i>Stage executed by the two arms in parallel</div>
         </div>
-        <p class="figure-caption" id="media-note"><em>Long Horizon</em> &middot; 10&times; &middot; left/right are in the robot&rsquo;s frame (mirrored w.r.t. the camera)</p>
       </div>
 
       <!-- ================= PANEL ================= -->
@@ -504,6 +510,24 @@
             <span class="chip f-side" data-f="f-side" title="Sides of the object to be touched">side</span>
           </div>
           <div class="plan plan-scroll" id="plan"></div>
+        </div>
+
+        <!-- ---------- 4. Validation & recovery ---------- -->
+        <div class="ip-panel" id="tab-val">
+          <p class="ip-lead">After every stage the validator compares the scene before and after execution. When a post-condition is violated, the recovery module weighs three strategies and picks the one the evidence supports.</p>
+          <div class="sg-phases val-cases">
+            <button class="sg-phase is-active" data-case="repeat">Repeat</button>
+            <button class="sg-phase" data-case="modify">Modify</button>
+            <button class="sg-phase" data-case="replan">Replan</button>
+          </div>
+          <div class="sg-progress" id="val-progress" title="Click to seek"><span id="val-bar"></span></div>
+          <div class="sg-ctrl">
+            <button id="val-prev" aria-label="Previous">&#8249;</button>
+            <button id="val-play" aria-label="Pause">&#10074;&#10074;</button>
+            <button id="val-next" aria-label="Next">&#8250;</button>
+            <span id="val-where"></span>
+          </div>
+          <div id="val-body"></div>
         </div>
 
         <!-- ---------- 3. Execution ---------- -->
@@ -784,6 +808,6 @@
 </footer>
 
 <script src="./static/js/index.js?v=8"></script>
-<script src="./static/js/inside2.js?v=9"></script>
+<script src="./static/js/inside2.js?v=10"></script>
 </body>
 </html>
