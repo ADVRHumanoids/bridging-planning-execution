@@ -441,7 +441,7 @@
   var CASES = {
     repeat: {
       clip: './static/videos/recovery_repeat.mp4', a: 7.6, ok: 12.8,
-      src: '<em>Bottle Failure</em> &middot; &ldquo;Pick up the bottle&rdquo; &middot; 5&times;',
+      src: '<em>Bottle Failure</em> &middot; &ldquo;Pick up the bottle&rdquo; &middot; 5&times; &middot; the clip pauses while the validator decides',
       goal: 'Grasp the bottle with the right end-effector.',
       act: ['grasp', 'bottle', 'single-arm (right)', 'with claw', 'right & left'], short: 'Grasp bottle', short2: 'Grasp bottle (again)',
       post: [{ c: 'end_effector_right is grasping bottle.', ok: false,
@@ -453,7 +453,7 @@
     },
     modify: {
       clip: './static/videos/recovery_modify.mp4', a: 9.2, ok: 14.6,
-      src: '<em>Push Failure</em> &middot; &ldquo;Move the red box away from the white box&rdquo; &middot; 5&times;',
+      src: '<em>Push Failure</em> &middot; &ldquo;Move the red box away from the white box&rdquo; &middot; 5&times; &middot; the clip pauses while the validator decides',
       goal: 'Push red_box away from white_box with the right arm.',
       act: ['push', 'red_box', 'single-arm (right)', 'without claw', 'right'], short: 'Push red_box', short2: 'Push red_box from the back',
       post: [{ c: 'red_box is away from white_box.', ok: false,
@@ -466,7 +466,7 @@
     },
     replan: {
       clip: './static/videos/recovery_replan.mp4', a: 9.6, ok: 21.4,
-      src: '<em>Stacked Boxes w/ Failure</em> &middot; &ldquo;Grasp the white box&rdquo; &middot; 5&times;',
+      src: '<em>Stacked Boxes w/ Failure</em> &middot; &ldquo;Grasp the white box&rdquo; &middot; 5&times; &middot; the clip pauses while the validator decides',
       goal: 'Grasp red_box with both arms.',
       act: ['grasp', 'red_box', 'dual-arm symmetric', 'without claw', 'right & left'], short: 'Grasp red_box', short2: 'New plan: push red_box',
       post: [{ c: 'end_effector_left is grasping red_box.', ok: false, why: 'The grasp was prevented: the red box is still on top of the white box.' },
@@ -627,7 +627,6 @@
     if (vv.getAttribute('src') !== C.clip) { vv.setAttribute('src', C.clip); vv.load(); }
     var bad = C.post.filter(function (p) { return !p.ok; }).length;
     valBody.innerHTML =
-      '<div class="val-src">' + C.src + '</div>' +
       '<div class="val-blk" data-k="0"><div class="goal"><b>Local goal:</b> ' + C.goal + '</div><div class="fields">' + chips(C.act) + '</div></div>' +
       '<div class="val-blk" data-k="1"><div class="cond-title">Post-conditions <span class="verdict" data-k="2">violated</span></div><ul class="vc">' +
         C.post.map(function (p) {
@@ -650,6 +649,7 @@
     vblks = valBody.querySelectorAll('[data-k]');
     vlastBeat = -1; vlastMod = -1; valBody.scrollTop = 0;
     VN.exec.sub.textContent = C.short;
+    if (tab === 'val') note.innerHTML = C.src;
   }
   function vbeat(C, t) { var b = 0; beats(C).forEach(function (x, i) { if (t >= x) b = i; }); return b; }
   function seekVal(st) {                       // jump the story (and the clip) to st, paused
@@ -818,7 +818,7 @@
     sg: '<em>Long Horizon</em> &middot; initial scene &middot; left/right are in the robot’s frame (mirrored w.r.t. the camera)',
     plan: '<em>Long Horizon</em> &middot; 5&times; &middot; click a step to jump to it',
     exec: '<em>Long Horizon</em> &middot; 5&times; &middot; click a stage in the timeline to jump to it',
-    val: 'Failures injected on the real robot &middot; 5&times; &middot; the clip pauses while the validator decides'
+    val: 'Failures injected on the real robot &middot; the clip pauses while the validator decides'
   };
 
   function setTab(k) {
@@ -828,7 +828,7 @@
     gantt.hidden = k !== 'exec';
     media.classList.toggle('show-video', k === 'plan' || k === 'exec');
     media.classList.toggle('show-val', k === 'val');
-    note.innerHTML = NOTES[k];
+    note.innerHTML = k === 'val' && vcase ? CASES[vcase].src : NOTES[k];
     if (k === 'sg') { v.pause(); T = 0; pinObj = null; }
     else if (k === 'val') { v.pause(); vpaused = false; vPlayBtn(); buildCase('repeat'); ST = 0; try { vv.currentTime = 0; } catch (e) {} }
     else { v.currentTime = 0; v.playbackRate = RATE; current = null; planShown = null; vidPlay(); }
