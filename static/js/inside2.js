@@ -97,6 +97,16 @@
   var RATE = 0.5;                                   // video played at half speed (10x footage -> 5x)
   var ACC_CYCLE = ['white_box', 'red_box', 'green_box', 'yellow_box', 'blue_box', 'black_bottle'];
 
+  // Draggable progress bar: onSeek(fraction, dragging) while held, then once more on release.
+  function scrub(el, onSeek) {
+    var drag = false;
+    function at(e) { var r = el.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); }
+    el.addEventListener('pointerdown', function (e) { drag = true; try { el.setPointerCapture(e.pointerId); } catch (x) {} onSeek(at(e), true); e.preventDefault(); });
+    el.addEventListener('pointermove', function (e) { if (drag) onSeek(at(e), true); });
+    function end(e) { if (!drag) return; drag = false; onSeek(at(e), false); }
+    el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+  }
+
   // ======================= SVG OVERLAY =======================
   var NS = 'http://www.w3.org/2000/svg';
   var svg = document.getElementById('ov');
@@ -296,13 +306,17 @@
   var views = root.querySelectorAll('.sg-view');
   var sgBar = document.getElementById('sg-bar');
   phaseBtns.forEach(function (b) {
-    b.addEventListener('click', function () { pause(); pinObj = null; T = KF_PH[b.dataset.ph]; render(); });
+    b.addEventListener('click', function () {
+      pinObj = null; accLast = null; T = PH_START[b.dataset.ph];
+      paused = false; playBtn(); render();
+    });
   });
 
   // Key moments of the sequence, for pausing and stepping through it.
   function KF_REL(i) { return SG.rel[0] + i * REL_DT + 0.75; }
   function KF_ACC(n) { return SG.acc[0] + ACC_CYCLE.indexOf(n) * ACC_DT + 1.0; }
   var KF_PH = { obj: SG.obj[1] - 0.2, rel: KF_REL(0), acc: KF_ACC(ACC_CYCLE[0]), out: SG.out[0] + 0.1 };
+  var PH_START = { obj: 0, rel: SG.rel[0] + 0.01, acc: SG.acc[0] + 0.01, out: SG.out[0] + 0.01 };
   var KF = [{ t: KF_PH.obj, l: 'Objects' }];
   REL.forEach(function (r, i) { KF.push({ t: KF_REL(i), l: 'Relation ' + (i + 1) + ' / ' + REL.length }); });
   KF.push({ t: SG.rel[0] + REL.length * REL_DT + 0.2, l: 'All relations' });
@@ -319,9 +333,8 @@
   var playEl = document.getElementById('sg-play');
   function playBtn() { playEl.innerHTML = paused ? '&#9654;' : '&#10074;&#10074;'; playEl.setAttribute('aria-label', paused ? 'Play' : 'Pause'); }
   playEl.addEventListener('click', function () { paused = !paused; pinObj = null; if (!paused && T >= SG_LEN - 0.01) T = 0; playBtn(); render(); });
-  document.getElementById('sg-progress').addEventListener('click', function (e) {
-    var r = this.getBoundingClientRect(); T = SG_LEN * Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); accLast = null; render();
-  });
+  var sgHeld = false;
+  scrub(document.getElementById('sg-progress'), function (f, dragging) { sgHeld = dragging; T = SG_LEN * f; accLast = null; render(); });
   var whereEl = document.getElementById('sg-where');
 
   // Final scene-graph output, same structure as the VLM response.
@@ -352,7 +365,7 @@
     d.innerHTML = '<div class="step-h"><b>Step ' + (i + 1) + '</b><span class="now">&#9679; executing</span></div><div class="fields">' +
       '<span class="chip f-primitive">' + s.p.toLowerCase() + '</span><span class="chip f-target">' + s.t + '</span>' +
       '<span class="chip f-mode">' + s.m + '</span><span class="chip f-contact">' + s.c + '</span><span class="chip f-side">' + s.s + '</span></div>';
-    d.addEventListener('click', function () { v.currentTime = stageOfStep(i).t0 + 0.05; v.play(); });
+    d.addEventListener('click', function () { v.currentTime = stageOfStep(i).t0 + 0.05; vidPlay(); });
     plan.appendChild(d);
     return d;
   });
@@ -374,12 +387,12 @@
   var blocks = [];
   function block(stage, cls, label) {
     var b = document.createElement('div');
-    b.className = 'g-blk ' + cls;
+    b.className = 'g-blk ' + cls + ((stage.t1 - stage.t0) / DUR < 0.08 ? ' narrow' : '');
     b.style.left = (100 * stage.t0 / DUR) + '%';
     b.style.width = 'calc(' + (100 * (stage.t1 - stage.t0) / DUR) + '% - 2px)';
     b.innerHTML = '<span>S' + stage.id + '</span><small>' + label + '</small>';
     b.title = 'Stage ' + stage.id + ': ' + stage.goal;
-    b.addEventListener('click', function () { v.currentTime = stage.t0 + 0.05; v.play(); });
+    b.addEventListener('click', function () { v.currentTime = stage.t0 + 0.05; vidPlay(); });
     track.appendChild(b);
     blocks.push({ el: b, s: stage });
   }
@@ -414,6 +427,43 @@
   }
   function stageAt(tv) { return STAGES.filter(function (x) { return tv >= x.t0 && tv < x.t1; })[0] || STAGES[STAGES.length - 1]; }
 
+  // ======================= PLAN / EXEC VIDEO CONTROLS =======================
+  var vidPaused = false, vidHeld = false;
+  function vidPlay() { vidPaused = false; if (running) v.play().catch(function () {}); vidBtns(); }
+  function vidPause() { vidPaused = true; v.pause(); vidBtns(); }
+  function vidBtns() {
+    ['plan', 'exec'].forEach(function (k) {
+      var b = document.getElementById(k + '-play');
+      b.innerHTML = vidPaused ? '&#9654;' : '&#10074;&#10074;'; b.setAttribute('aria-label', vidPaused ? 'Play' : 'Pause');
+    });
+  }
+  function vidSeek(t) { v.currentTime = Math.max(0, Math.min(DUR - 0.05, t)); render(); }
+  var STARTS = STAGES.map(function (x) { return x.t0; });
+  ['plan', 'exec'].forEach(function (k) {
+    document.getElementById(k + '-play').addEventListener('click', function () { if (vidPaused) vidPlay(); else vidPause(); });
+    document.getElementById(k + '-next').addEventListener('click', function () {
+      vidPause(); var n = STARTS.filter(function (x) { return x > v.currentTime + 0.1; }); vidSeek((n.length ? n[0] : 0) + 0.05);
+    });
+    document.getElementById(k + '-prev').addEventListener('click', function () {
+      vidPause(); var tv = v.currentTime, cur = stageAt(tv);
+      var p = tv > cur.t0 + 0.4 ? cur.t0 : (STARTS.filter(function (x) { return x < cur.t0 - 0.01; }).pop() || 0);
+      vidSeek(p + 0.05);
+    });
+    scrub(document.getElementById(k + '-progress'), function (f, dragging) {
+      if (dragging && !vidHeld) v.pause();
+      vidHeld = dragging;
+      vidSeek(DUR * f);
+      if (!dragging && !vidPaused && running) v.play().catch(function () {});
+    });
+  });
+  function vidCtl(k) {
+    var tv = v.currentTime, s = stageAt(tv);
+    document.getElementById(k + '-bar').style.width = (100 * tv / DUR) + '%';
+    document.getElementById(k + '-where').textContent = k === 'plan'
+      ? 'Step' + (s.steps.length > 1 ? 's ' : ' ') + s.steps.join(' & ') + ' / ' + STEPS.length
+      : 'Stage ' + s.id + ' / ' + STAGES.length + (s.steps.length > 1 ? ' \u00b7 parallel' : '');
+  }
+
   // ======================= TABS + CLOCK =======================
   var tab = 'sg', T = 0, last = 0, running = false;
   var media = document.getElementById('media');
@@ -431,10 +481,10 @@
     tabs.forEach(function (x) { x.classList.toggle('is-active', x.dataset.tab === k); });
     ['sg', 'plan', 'exec'].forEach(function (p) { document.getElementById('tab-' + p).classList.toggle('is-active', p === k); });
     gantt.hidden = k !== 'exec';
-    media.classList.toggle('show-video', k !== 'sg');
+    media.classList.toggle('show-video', k === 'plan' || k === 'exec');
     note.innerHTML = NOTES[k];
     if (k === 'sg') { v.pause(); T = 0; pinObj = null; }
-    else { v.currentTime = 0; v.playbackRate = RATE; current = null; if (running) v.play(); }
+    else { v.currentTime = 0; v.playbackRate = RATE; current = null; planShown = null; vidPlay(); }
     render();
   }
   tabs.forEach(function (tb) { tb.addEventListener('click', function () { setTab(tb.dataset.tab); }); });
@@ -500,12 +550,14 @@
     });
   }
 
+  var planShown = null;
   function renderPlan() {
     var tv = v.currentTime, s = stageAt(tv);
     stepEls.forEach(function (d, i) { d.classList.toggle('is-active', s.steps.indexOf(i + 1) >= 0); });
+    if (s === planShown) return;              // scroll only when the step changes, so the list can be scrolled freely
+    planShown = s;
     var e = stepEls[s.steps[0] - 1];
-    var want = Math.max(0, e.offsetTop - plan.clientHeight / 2 + e.offsetHeight);
-    if (Math.abs(plan.scrollTop - want) > 4) plan.scrollTop = want;
+    plan.scrollTop = Math.max(0, e.offsetTop - plan.clientHeight / 2 + e.offsetHeight);
   }
 
   function renderExec() {
@@ -522,15 +574,15 @@
   function render() {
     if (tab === 'sg') renderSG();
     else setStatus('');
-    if (tab === 'plan') renderPlan();
-    if (tab === 'exec') renderExec();
+    if (tab === 'plan') { renderPlan(); vidCtl('plan'); }
+    if (tab === 'exec') { renderExec(); vidCtl('exec'); }
   }
 
   function tick(now) {
     if (!running) return;
     var dt = Math.min(0.1, (now - last) / 1000);
     last = now;
-    if (tab === 'sg' && !paused) {
+    if (tab === 'sg' && !paused && !sgHeld) {
       T += dt;
       if (T >= SG_LEN + HOLD) { T = 0; pinObj = null; }   // loop, like the videos
     }
@@ -538,7 +590,7 @@
     requestAnimationFrame(tick);
   }
 
-  function start() { if (running) return; running = true; last = performance.now(); if (tab !== 'sg') v.play(); requestAnimationFrame(tick); }
+  function start() { if (running) return; running = true; last = performance.now(); if ((tab === 'plan' || tab === 'exec') && !vidPaused) v.play().catch(function () {}); requestAnimationFrame(tick); }
   function stop() { running = false; v.pause(); }
 
   // Run while the section is on screen.

@@ -28,7 +28,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
   <!-- Bump ?v= on every CSS/JS change so browsers fetch the new files instead of cached ones. -->
   <link rel="stylesheet" href="./static/css/index.css?v=8">
-  <link rel="stylesheet" href="./static/css/inside2.css?v=8">
+  <link rel="stylesheet" href="./static/css/inside2.css?v=9">
   <script defer src="./static/js/fontawesome.all.min.js"></script>
 </head>
 <body>
@@ -428,6 +428,15 @@
           </video>
           <svg viewBox="0 0 900 506" preserveAspectRatio="none" id="ov" aria-hidden="true"></svg>
         </div>
+        <!-- Gantt (execution tab only) -->
+        <div class="gantt" id="gantt" hidden>
+          <div class="g-row">
+            <div class="g-labels"><div class="g-lab">Left arm</div><div class="g-lab">Right arm</div></div>
+            <div class="g-track" id="g-track"><div class="g-head" id="g-head"></div></div>
+          </div>
+          <div class="g-axis"><span>0 s</span><span>video time</span><span id="g-end"></span></div>
+          <div class="par-note"><i></i>Stage executed by the two arms in parallel</div>
+        </div>
         <p class="figure-caption" id="media-note"><em>Long Horizon</em> &middot; 10&times; &middot; left/right are in the robot&rsquo;s frame (mirrored w.r.t. the camera)</p>
       </div>
 
@@ -479,6 +488,13 @@
         <div class="ip-panel" id="tab-plan">
           <p class="ip-task">Task: <q>Grasp the white box.</q></p>
           <p class="ip-lead">Each action is a structured tuple. Hover a field to see it across the plan; click a step to jump to it in the video.</p>
+          <div class="sg-progress" id="plan-progress" title="Drag to seek"><span id="plan-bar"></span></div>
+          <div class="sg-ctrl">
+            <button id="plan-prev" aria-label="Previous">&#8249;</button>
+            <button id="plan-play" class="ctl-play" aria-label="Pause">&#10074;&#10074;</button>
+            <button id="plan-next" aria-label="Next">&#8250;</button>
+            <span id="plan-where" class="ctl-where"></span>
+          </div>
           <div class="tuple-legend">
             <span class="eq"><em>a<sub>k</sub></em> =</span>
             <span class="chip f-primitive" data-f="f-primitive" title="Action concept: grasp, place, push, release">primitive</span>
@@ -493,20 +509,18 @@
         <!-- ---------- 3. Execution ---------- -->
         <div class="ip-panel" id="tab-exec">
           <p class="ip-lead">Compatible actions are grouped into stages. Each stage has a local goal and pre- and post-conditions that the validator checks before and after execution.</p>
+          <div class="sg-progress" id="exec-progress" title="Drag to seek"><span id="exec-bar"></span></div>
+          <div class="sg-ctrl">
+            <button id="exec-prev" aria-label="Previous">&#8249;</button>
+            <button id="exec-play" class="ctl-play" aria-label="Pause">&#10074;&#10074;</button>
+            <button id="exec-next" aria-label="Next">&#8250;</button>
+            <span id="exec-where" class="ctl-where"></span>
+          </div>
           <div class="stage-box stage" id="stage-box"></div>
         </div>
       </div>
     </div>
 
-    <!-- Gantt (execution tab only) -->
-    <div class="gantt" id="gantt" hidden>
-      <div class="g-row">
-        <div class="g-labels"><div class="g-lab">Left arm</div><div class="g-lab">Right arm</div></div>
-        <div class="g-track" id="g-track"><div class="g-head" id="g-head"></div></div>
-      </div>
-      <div class="g-axis"><span>0 s</span><span>video time</span><span id="g-end"></span></div>
-      <div class="par-note"><i></i>Stage executed by the two arms in parallel</div>
-    </div>
   </div>
 </section>
 
@@ -770,6 +784,6 @@
 </footer>
 
 <script src="./static/js/index.js?v=8"></script>
-<script src="./static/js/inside2.js?v=8"></script>
+<script src="./static/js/inside2.js?v=9"></script>
 </body>
 </html>
