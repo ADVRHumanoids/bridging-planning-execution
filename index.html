@@ -27,7 +27,8 @@
   <link rel="stylesheet" href="./static/css/fontawesome.all.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
   <!-- Bump ?v= on every CSS/JS change so browsers fetch the new files instead of cached ones. -->
-  <link rel="stylesheet" href="./static/css/index.css?v=7">
+  <link rel="stylesheet" href="./static/css/index.css?v=8">
+  <link rel="stylesheet" href="./static/css/inside2.css?v=8">
   <script defer src="./static/js/fontawesome.all.min.js"></script>
 </head>
 <body>
@@ -403,6 +404,112 @@
 </section>
 
 
+<!-- ============================== INSIDE THE PIPELINE 2.0 ============================== -->
+<section class="section" id="inside2">
+  <div class="container is-medium-wide">
+    <h2 class="title is-3 has-text-centered">Inside the Pipeline 2.0</h2>
+    <div class="content has-text-centered results-intro">
+      <p>What each module produces on the real robot, on the long-horizon task. Click a step to jump to it.</p>
+    </div>
+
+    <div class="ip-tabs" role="tablist">
+      <button class="ip-tab is-active" data-tab="sg" role="tab"><span class="n">1</span>Scene graph</button>
+      <button class="ip-tab" data-tab="plan" role="tab"><span class="n">2</span>Manipulation plan</button>
+      <button class="ip-tab" data-tab="exec" role="tab"><span class="n">3</span>Scheduling &amp; execution</button>
+    </div>
+
+    <div class="lh-grid">
+      <!-- ================= MEDIA ================= -->
+      <div class="ip-video">
+        <div class="lh-media stage-sg phase-obj" id="media">
+          <img src="./static/images/inside2_frame0.jpg" alt="Initial scene of the long-horizon task">
+          <video id="lhv" muted playsinline loop preload="auto">
+            <source src="./static/videos/inside2_long_horizon.mp4" type="video/mp4">
+          </video>
+          <svg viewBox="0 0 900 506" preserveAspectRatio="none" id="ov" aria-hidden="true"></svg>
+        </div>
+        <p class="figure-caption" id="media-note"><em>Long Horizon</em> &middot; 10&times; &middot; left/right are in the robot&rsquo;s frame (mirrored w.r.t. the camera)</p>
+      </div>
+
+      <!-- ================= PANEL ================= -->
+      <div class="lh-panel">
+
+        <!-- ---------- 1. Scene graph ---------- -->
+        <div class="ip-panel is-active" id="tab-sg">
+          <div class="sg-phases">
+            <button class="sg-phase is-active" data-ph="obj">Objects</button>
+            <button class="sg-phase" data-ph="rel">Relations</button>
+            <button class="sg-phase" data-ph="acc">Accessibility</button>
+            <button class="sg-phase" data-ph="out">Output</button>
+          </div>
+          <div class="sg-progress" id="sg-progress" title="Click to seek"><span id="sg-bar"></span></div>
+          <div class="sg-ctrl">
+            <button id="sg-prev" aria-label="Previous">&#8249;</button>
+            <button id="sg-play" aria-label="Pause">&#10074;&#10074;</button>
+            <button id="sg-next" aria-label="Next">&#8250;</button>
+            <span id="sg-where"></span>
+          </div>
+
+          <div class="sg-view is-active" data-view="obj">
+            <h5>Objects</h5>
+            <p>The VLM lists every object in the scene with its category and visual attributes.</p>
+            <ul class="obj-list" id="obj-list"></ul>
+          </div>
+          <div class="sg-view" data-view="rel">
+            <h5>Spatial relations</h5>
+            <p>Pairwise relations, expressed in the robot's frame. Click one to show it alone on the image; <a href="#" id="rel-all">show all</a>.</p>
+            <div class="rel-legend"><span class="rk top"></span>on top of <span class="rk right"></span>right of</div>
+            <ul class="rel-list" id="rel-list"></ul>
+          </div>
+          <div class="sg-view" data-view="acc">
+            <h5>Per-side accessibility</h5>
+            <p>Each side of every object is labelled as accessible or blocked, and by what. Select an object:</p>
+            <div class="acc-pick" id="acc-pick"></div>
+            <table class="sides" id="sides"></table>
+            <p class="side-hint">On the image: <span class="st acc">accessible</span> &nbsp;<span class="st blk">blocked</span> &nbsp;<span class="st nr">not reachable</span>. Front and back face the robot and the camera, so they are only listed.</p>
+          </div>
+          <div class="sg-view" data-view="out">
+            <h5>Scene-graph output</h5>
+            <p>The complete scene graph passed to the planner, as returned by the VLM.</p>
+            <pre class="json sg-json" id="sg-json"></pre>
+          </div>
+        </div>
+
+        <!-- ---------- 2. Plan ---------- -->
+        <div class="ip-panel" id="tab-plan">
+          <p class="ip-task">Task: <q>Grasp the white box.</q></p>
+          <p class="ip-lead">Each action is a structured tuple. Hover a field to see it across the plan; click a step to jump to it in the video.</p>
+          <div class="tuple-legend">
+            <span class="eq"><em>a<sub>k</sub></em> =</span>
+            <span class="chip f-primitive" data-f="f-primitive" title="Action concept: grasp, place, push, release">primitive</span>
+            <span class="chip f-target" data-f="f-target" title="Object or location of interaction">target</span>
+            <span class="chip f-mode" data-f="f-mode" title="Single-arm or dual-arm">mode</span>
+            <span class="chip f-contact" data-f="f-contact" title="With or without claw">contact</span>
+            <span class="chip f-side" data-f="f-side" title="Sides of the object to be touched">side</span>
+          </div>
+          <div class="plan plan-scroll" id="plan"></div>
+        </div>
+
+        <!-- ---------- 3. Execution ---------- -->
+        <div class="ip-panel" id="tab-exec">
+          <p class="ip-lead">Compatible actions are grouped into stages. Each stage has a local goal and pre- and post-conditions that the validator checks before and after execution.</p>
+          <div class="stage-box stage" id="stage-box"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gantt (execution tab only) -->
+    <div class="gantt" id="gantt" hidden>
+      <div class="g-row">
+        <div class="g-labels"><div class="g-lab">Left arm</div><div class="g-lab">Right arm</div></div>
+        <div class="g-track" id="g-track"><div class="g-head" id="g-head"></div></div>
+      </div>
+      <div class="g-axis"><span>0 s</span><span>video time</span><span id="g-end"></span></div>
+      <div class="par-note"><i></i>Stage executed by the two arms in parallel</div>
+    </div>
+  </div>
+</section>
+
 <!-- ============================== RECOVERY ============================== -->
 <section class="section" id="recovery">
   <div class="container is-medium-wide">
@@ -662,6 +769,7 @@
   </div>
 </footer>
 
-<script src="./static/js/index.js?v=7"></script>
+<script src="./static/js/index.js?v=8"></script>
+<script src="./static/js/inside2.js?v=8"></script>
 </body>
 </html>

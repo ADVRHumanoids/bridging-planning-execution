@@ -115,10 +115,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
 // ---------- Inside the Pipeline: tabs and video-synced annotations ----------
 document.addEventListener('DOMContentLoaded', function () {
-  if (!document.getElementById('inside')) return;
+  var root = document.getElementById('inside');
+  if (!root) return;
   // Tabs: play only the visible video.
-  var tabs = document.querySelectorAll('.ip-tab');
-  var panels = document.querySelectorAll('.ip-panel');
+  var tabs = root.querySelectorAll('.ip-tab');
+  var panels = root.querySelectorAll('.ip-panel');
   tabs.forEach(function (t) {
     t.addEventListener('click', function () {
       tabs.forEach(function (x) { x.classList.toggle('is-active', x === t); });
@@ -147,15 +148,15 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  var phases = document.querySelector('.phases');
+  var phases = root.querySelector('.phases');
   var bar = phases.querySelector('.phase-bar span');
   syncList(phases, '.phase', function (t, v) { bar.style.width = (100 * t / (v.duration || 1)) + '%'; });
 
-  syncList(document.querySelector('.plan'), '.step');
+  syncList(root.querySelector('.plan'), '.step');
 
   // Plan legend: highlight one field type across all steps.
-  var plan = document.querySelector('.plan');
-  document.querySelectorAll('.tuple-legend .chip').forEach(function (c) {
+  var plan = root.querySelector('.plan');
+  root.querySelectorAll('.tuple-legend .chip').forEach(function (c) {
     c.addEventListener('mouseenter', function () {
       plan.classList.add('dim');
       plan.querySelectorAll('.' + c.dataset.f).forEach(function (x) { x.classList.add('hl'); });
@@ -167,11 +168,11 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 
   // Stage: pre-conditions validated before deploy, post-conditions after execution.
-  var stage = document.querySelector('.stage');
+  var stage = root.querySelector('.stage');
   var v3 = document.getElementById(stage.dataset.video);
   var tPre = parseFloat(stage.dataset.pre), tPost = parseFloat(stage.dataset.post);
   function mark(listId, verdictId, ok) {
-    document.querySelectorAll('#' + listId + ' li').forEach(function (li, i) {
+    root.querySelectorAll('#' + listId + ' li').forEach(function (li, i) {
       setTimeout(function () { li.classList.toggle('ok', ok); }, ok ? i * 120 : 0);
     });
     var vd = document.getElementById(verdictId);
